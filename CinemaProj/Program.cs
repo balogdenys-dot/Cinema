@@ -33,6 +33,7 @@ internal class Program
             Console.WriteLine("4 — Показати всі сеанси");
             Console.WriteLine("5 — Додати сеанс");
             Console.WriteLine("6 — Заповнити тестовими сеансами (5 записів)");
+            Console.WriteLine("7 — Підсумки - заповненість % та касовий збір");
             Console.WriteLine("0 — вихід");
             Console.Write("Ваш вибір: ");
             string choice = Console.ReadLine();
@@ -45,6 +46,7 @@ internal class Program
                 case "4": PrintSessionsTable(); Pause(); break;
                 case "5": AddSession(); Pause(); break;
                 case "6": AutoSessions(); Pause(); break;
+                case "7": PrintSessionTotals(); Pause(); break;
                 case "0": running = false; Console.WriteLine("До побачення."); break;
                 default:
                     Console.WriteLine("Немає такого пункту. Спробуйте ще раз.");
@@ -518,8 +520,8 @@ internal class Program
             new DateTime(2026, 11, 30, 18, 45, 0)
         };
         double[] testPrices = { 150.0, 140.0, 180.0, 160.0, 130.0 };
-        int[] testTotal = { 80, 100, 120, 90, 80 };
-        int[] testSold = { 64, 85, 96, 54, 72 };
+        int[] testTotal = { 80, 80, 75, 70, 80 };
+        int[] testSold = { 64, 72, 64, 54, 67 };
 
         int added = 0;
         for (int i = 0; i < testTitles.Length; i++)
@@ -545,5 +547,58 @@ internal class Program
 
         Console.WriteLine($"Додано готових записів: {added}. Усього записів: {count}.");
     }
+    static double GetFillPercentage(int[] sold, int[] total, int currentCount)
+    {
+        if (currentCount <= 0)
+        {
+            return 0.0;
+        }
 
+        int sumSold = 0;
+        int sumTotal = 0;
+        for (int i = 0; i < currentCount; i++)
+        {
+            sumSold += sold[i];
+            sumTotal += total[i];
+        }
+
+        if (sumTotal <= 0)
+        {
+            return 0.0;
+        }
+
+        return sumSold * 100.0 / sumTotal;
+    }
+
+    static double GetTotalBox(int[] sold, double[] prices, int currentCount)
+    {
+        if (currentCount <= 0)
+        {
+            return 0.0;
+        }
+
+        double total = 0.0;
+        for (int i = 0; i < currentCount; i++)
+        {
+            total += sold[i] * prices[i];
+        }
+
+        return total;
+    }
+
+    static void PrintSessionTotals()
+    {
+        if (count == 0)
+        {
+            Console.WriteLine("Сховище порожнє: підсумкова величина не розрахована.");
+            return;
+        }
+
+        double fillPercent = GetFillPercentage(soldSeats, totalSeats, count);
+        double boxOffice = GetTotalBox(soldSeats, ticketPrices, count);
+
+        Console.WriteLine($"Кількість сеансів: {count}");
+        Console.WriteLine($"Заповненість залів: {fillPercent}%");
+        Console.WriteLine($"Касовий збір: {boxOffice} грн");
+    }
 }
