@@ -373,4 +373,102 @@ internal class Program
             Console.WriteLine($"{rowTotals[i]}\t\t{revenues[i]} грн");
         }
     }
+
+    static void AddSession()
+    {
+        if (count == Capacity)
+        {
+            Console.WriteLine("Сховище заповнене, видаліть щось зайве.");
+            return;
+        }
+
+        const int maxSeats = 80;
+
+        string title = "";
+        int hallId;
+        DateTime dateTime;
+        double price;
+        int capacity;
+        int sold;
+
+        while (true)
+        {
+            Console.Write("Назва фільму: ");
+            title = (Console.ReadLine() ?? "").Trim();
+            if (title.Length >= 2)
+            {
+                break;
+            }
+            Console.WriteLine("Помилка! Введіть назву (не менше 2 символів).");
+        }
+
+        while (true)
+        {
+            hallId = ReadInt("Код залу (1-10): ");
+            if (hallId >= 1 && hallId <= 10)
+            {
+                break;
+            }
+            Console.WriteLine("Помилка! Код залу не може перевищувати 10 або бути меншим за 1.");
+        }
+
+        while (true)
+        {
+            Console.Write("Дата й час (дд.ММ.рррр ГГ:хх): ");
+            string rawDate = (Console.ReadLine() ?? "").Trim();
+            if (DateTime.TryParseExact(
+                rawDate,
+                new[] { "dd.MM.yyyy HH:mm", "dd.MM.yyyy H:mm", "dd.MM.yyyy" },
+                System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.None,
+                out dateTime))
+            {
+                break;
+            }
+            Console.WriteLine("Помилка! Введіть коректну дату й час (наприклад, 29.11.2026 18:30).");
+        }
+
+        while (true)
+        {
+            price = ReadDouble("Введіть ціну квитка: ");
+            if (price > 0 && price <= 10000)
+            {
+                break;
+            }
+            Console.WriteLine("Помилка! Ціна має бути більшою за 0 і не вищою за 10000.");
+        }
+
+        while (true)
+        {
+            capacity = ReadInt($"Усього місць (1-{maxSeats}): ");
+            if (capacity >= 1 && capacity <= maxSeats)
+            {
+                break;
+            }
+            Console.WriteLine($"Помилка! Максимум місць у залі — {maxSeats}. Введіть число від 1 до {maxSeats}.");
+        }
+
+        while (true)
+        {
+            sold = ReadInt($"Продано місць (0-{capacity}): ");
+            if (sold >= 0 && sold <= capacity)
+            {
+                break;
+            }
+            Console.WriteLine($"Помилка! Кількість проданих місць не може бути меншою за 0 або більшою за {capacity}.");
+        }
+
+        sessionIds[count] = nextId;
+        movieTitles[count] = title;
+        hallIds[count] = hallId;
+        sessionDates[count] = dateTime;
+        ticketPrices[count] = price;
+        totalSeats[count] = capacity;
+        soldSeats[count] = sold;
+
+        count++;
+        nextId++;
+
+        Console.WriteLine($"Додано сеанс № {sessionIds[count - 1]}.");
+    }
 }
