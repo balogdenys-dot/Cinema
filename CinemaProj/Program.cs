@@ -41,7 +41,7 @@ internal class Program
                 case "1": ShowAbout(); Pause(); break;
                 case "2": ShowCostTable(); Pause(); break;
                 case "3": ShowWorkloadTable(values, ref valuesCount); Pause(); break;
-                case "4": Console.WriteLine("Поки не зроблено."); Pause(); break;
+                case "4": PrintSessionsTable(); Pause(); break;
                 case "5": AddSession(); Pause(); break;
                 case "0": running = false; Console.WriteLine("До побачення."); break;
                 default:
@@ -470,5 +470,36 @@ internal class Program
         nextId++;
 
         Console.WriteLine($"Додано сеанс № {sessionIds[count - 1]}.");
+    }
+
+    static void PrintSessionsTable()
+    {
+        if (count == 0)
+        {
+            Console.WriteLine("Сховище сеансів порожнє.");
+            return;
+        }
+
+        Console.WriteLine("№ | Код | Назва фільму | Зал | Дата й час | Ціна | Місця | Заповн.");
+        Console.WriteLine("-------------------------------------------------------------------------");
+
+        for (int i = 0; i < count; i++)
+        {
+            string title = movieTitles[i];
+            if (title.Length > 20)
+            {
+                title = title.Substring(0, 17) + "...";
+            }
+
+            double fill = 0;
+            if (totalSeats[i] > 0)
+            {
+                fill = soldSeats[i] * 100.0 / totalSeats[i];
+            }
+
+            Console.WriteLine($"{i + 1} | {sessionIds[i]} | {title} | {hallIds[i]} | {sessionDates[i]:dd.MM.yyyy HH:mm} | {ticketPrices[i]} | {soldSeats[i]}/{totalSeats[i]} | {fill}%");
+        }
+
+        Console.WriteLine($"\nКількість записів: {count}");
     }
 }
