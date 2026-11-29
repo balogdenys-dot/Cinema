@@ -32,6 +32,7 @@ internal class Program
             Console.WriteLine("3 — Завантаження залів та касовий збір за тиждень");
             Console.WriteLine("4 — Показати всі сеанси");
             Console.WriteLine("5 — Додати сеанс");
+            Console.WriteLine("6 — Заповнити тестовими сеансами (5 записів)");
             Console.WriteLine("0 — вихід");
             Console.Write("Ваш вибір: ");
             string choice = Console.ReadLine();
@@ -43,6 +44,7 @@ internal class Program
                 case "3": ShowWorkloadTable(values, ref valuesCount); Pause(); break;
                 case "4": PrintSessionsTable(); Pause(); break;
                 case "5": AddSession(); Pause(); break;
+                case "6": AutoSessions(); Pause(); break;
                 case "0": running = false; Console.WriteLine("До побачення."); break;
                 default:
                     Console.WriteLine("Немає такого пункту. Спробуйте ще раз.");
@@ -502,4 +504,46 @@ internal class Program
 
         Console.WriteLine($"\nКількість записів: {count}");
     }
+
+    static void AutoSessions()
+    {
+        string[] testTitles = { "Залізна Людина", "Заласунки", "1+1", "Бджоляр", "Зелена Книга" };
+        int[] testHalls = { 1, 2, 1, 3, 2 };
+        DateTime[] testDates =
+        {
+            new DateTime(2026, 11, 29, 14, 0, 0),
+            new DateTime(2026, 11, 29, 17, 0, 0),
+            new DateTime(2026, 11, 29, 20, 0, 0),
+            new DateTime(2026, 11, 30, 15, 30, 0),
+            new DateTime(2026, 11, 30, 18, 45, 0)
+        };
+        double[] testPrices = { 150.0, 140.0, 180.0, 160.0, 130.0 };
+        int[] testTotal = { 80, 100, 120, 90, 80 };
+        int[] testSold = { 64, 85, 96, 54, 72 };
+
+        int added = 0;
+        for (int i = 0; i < testTitles.Length; i++)
+        {
+            if (count == Capacity)
+            {
+                Console.WriteLine($"Сховище заповнене. Додано записів: {added}.");
+                return;
+            }
+
+            sessionIds[count] = nextId;
+            movieTitles[count] = testTitles[i];
+            hallIds[count] = testHalls[i];
+            sessionDates[count] = testDates[i];
+            ticketPrices[count] = testPrices[i];
+            totalSeats[count] = testTotal[i];
+            soldSeats[count] = testSold[i];
+
+            count++;
+            nextId++;
+            added++;
+        }
+
+        Console.WriteLine($"Додано готових записів: {added}. Усього записів: {count}.");
+    }
+
 }
