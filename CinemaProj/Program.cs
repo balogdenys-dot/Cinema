@@ -4,11 +4,24 @@ namespace Program;
 
 internal class Program
 {
+    const int Capacity = 100;
+
+    static int[] sessionIds = new int[Capacity];
+    static string[] movieTitles = new string[Capacity];
+    static int[] hallIds = new int[Capacity];
+    static DateTime[] sessionDates = new DateTime[Capacity];
+    static double[] ticketPrices = new double[Capacity];
+    static int[] soldSeats = new int[Capacity];
+    static int[] totalSeats = new int[Capacity];
+
+    static int count = 0;
+    static int nextId = 1;
+
     static void Main(string[] args)
     {
         Console.OutputEncoding = Encoding.UTF8;
         double[] values = new double[100];
-        int count = 0;
+        int valuesCount = 0;
 
         bool running = true;
         while (running)
@@ -17,6 +30,8 @@ internal class Program
             Console.WriteLine("1 — Про програму");
             Console.WriteLine("2 — Таблиця вартості квитків");
             Console.WriteLine("3 — Завантаження залів та касовий збір за тиждень");
+            Console.WriteLine("4 — Показати всі сеанси");
+            Console.WriteLine("5 — Додати сеанс");
             Console.WriteLine("0 — вихід");
             Console.Write("Ваш вибір: ");
             string choice = Console.ReadLine();
@@ -25,22 +40,25 @@ internal class Program
             {
                 case "1": ShowAbout(); Pause(); break;
                 case "2": ShowCostTable(); Pause(); break;
-                case "3": ShowWorkloadTable(values, ref count); Pause(); break;
+                case "3": ShowWorkloadTable(values, ref valuesCount); Pause(); break;
+                case "4": Console.WriteLine("Поки не зроблено."); Pause(); break;
+                case "5": AddSession(); Pause(); break;
                 case "0": running = false; Console.WriteLine("До побачення."); break;
                 default:
                     Console.WriteLine("Немає такого пункту. Спробуйте ще раз.");
                     Pause();
                     break;
-
             }
         }
     }
+
     static void Pause()
     {
         Console.WriteLine("\nНатисніть будь-яку клавішу...");
         Console.ReadKey(true);
         Console.Clear();
     }
+
     static void ShowAbout()
     {
         Console.WriteLine("Тема: Кінотеатр");
@@ -55,6 +73,7 @@ internal class Program
         Console.WriteLine("  - int усього місць");
         Console.WriteLine("  - Підсумкова величина: заповненість залів у відсотках і касовий збір за день");
     }
+
     static void ShowCostTable()
     {
         Console.WriteLine("---Табуляція вартості---");
@@ -73,6 +92,7 @@ internal class Program
             Console.WriteLine($"{x} | {y}");
         }
     }
+
     static void ShowWorkloadTable(double[] values, ref int count)
     {
         const int maxSeats = 80;
@@ -101,12 +121,10 @@ internal class Program
             return;
         }
 
-
         Console.WriteLine("\nВведіть кількість проданих квитків, максимум 80 у залі:");
 
         int[,] soldData = new int[rows, cols];
         int[] rowTotals = new int[rows];
-
 
         for (int i = 0; i < rows; i++)
         {
@@ -142,13 +160,12 @@ internal class Program
         Console.WriteLine();
         ShowStatistics(values, count);
     }
-    
-
 
     static double CalculateRevenue(double price, int soldSeats)
     {
         return price * soldSeats;
     }
+
     static double ReadDouble(string prompt)
     {
         double value = 0;
@@ -162,6 +179,7 @@ internal class Program
             Console.WriteLine("Помилка, введіть число.");
         }
     }
+
     static int ReadInt(string prompt)
     {
         int value;
@@ -175,6 +193,7 @@ internal class Program
             Console.WriteLine("Помилка! Введіть ціле число.");
         }
     }
+
     static void AddValue(double[] values, ref int count, double[] newValues)
     {
         if (values == null || newValues == null)
@@ -193,6 +212,7 @@ internal class Program
             count++;
         }
     }
+
     static void AddValues(double[] values, ref int count)
     {
         int addAmount = ReadInt("Скільки значень додати? ");
@@ -228,6 +248,7 @@ internal class Program
     {
         values[index] = newValue;
     }
+
     static void PrintTable(double[] values, int count)
     {
         Console.WriteLine("--- Таблиця значень ---");
@@ -331,6 +352,7 @@ internal class Program
         count--;
         Console.WriteLine("Елемент видалено.");
     }
+
     static void PrintTable(int[,] soldData, int[] rowTotals, double[] revenues, int rows, int cols)
     {
         Console.WriteLine("\n--- Таблиця ---");
