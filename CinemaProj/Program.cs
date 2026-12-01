@@ -20,6 +20,7 @@ internal class Program
     static void Main(string[] args)
     {
         Console.OutputEncoding = Encoding.UTF8;
+        Console.InputEncoding = Encoding.UTF8;
         double[] values = new double[100];
         int valuesCount = 0;
 
@@ -650,6 +651,57 @@ internal class Program
         else
         {
             Console.WriteLine($"\nЗнайдено записів: {foundCount}");
+        }
+    }
+
+    static void SearchByPrice()
+    {
+        if (count == 0)
+        {
+            Console.WriteLine("Пуста таблиця");
+            return;
+        }
+
+        double minPrice = ReadDouble("Введіть мінімальну ціну квитка (від): ");
+        double maxPrice = ReadDouble("Введіть максимальну ціну квитка (до): ");
+
+        if (minPrice > maxPrice)
+        {
+            Console.WriteLine("Помилка! Нижня межа не може бути більшою за верхню.");
+            return;
+        }
+
+        int foundCount = 0;
+        for (int i = 0; i < count; i++)
+        {
+            if (ticketPrices[i] >= minPrice && ticketPrices[i] <= maxPrice)
+            {
+                if (foundCount == 0)
+                {
+                    Console.WriteLine("№  | Код | Назва фільму         | Зал | Дата й час       | Ціна   | Місця | Заповн.");
+                    Console.WriteLine("------------------------------------------------------------------------------------");
+                }
+
+                double fill = 0;
+                if (totalSeats[i] > 0)
+                {
+                    fill = Math.Round(soldSeats[i] * 100.0 / totalSeats[i], 1);
+                }
+
+                string seats = $"{soldSeats[i]}/{totalSeats[i]}";
+
+                Console.WriteLine($"{(i + 1),-2} | {sessionIds[i],-3} | {title,-20} | {hallIds[i],-3} | {sessionDates[i]:dd.MM.yyyy HH:mm} | {ticketPrices[i],-6} | {seats,-5} | {fill}%");
+                foundCount++;
+            }
+        }
+
+        if (foundCount == 0)
+        {
+            Console.WriteLine("Нічого не знайдено.");
+        }
+        else
+        {
+            Console.WriteLine($"Знайдено записів: {foundCount}");
         }
     }
 }
