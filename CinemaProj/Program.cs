@@ -36,6 +36,9 @@ internal class Program
             Console.WriteLine("5 — Заповнити тестовими сеансами (5 записів)");
             Console.WriteLine("6 — Підсумки - заповненість % та касовий збір");
             Console.WriteLine("7 — Пошук за частиною назви фільму");
+            Console.WriteLine("8 — Пошук за діапазоном ціни квитка");
+            Console.WriteLine("9 — Змінити запис за номером");
+            Console.WriteLine("10 — Видалити запис за номером");
             Console.WriteLine("0 — вихід");
             Console.Write("Ваш вибір: ");
             string choice = Console.ReadLine();
@@ -50,6 +53,9 @@ internal class Program
                 case "5": AutoSessions(); Pause(); break;
                 case "6": PrintSessionTotals(); Pause(); break;
                 case "7": SearchByTitle(); Pause(); break;
+                case "8": SearchByPrice(); Pause(); break;
+                case "9": EditSession(); Pause(); break;
+                case "10": DeleteSession(); Pause(); break;
                 case "0": running = false; Console.WriteLine("До побачення."); break;
                 default:
                     Console.WriteLine("Немає такого пункту. Спробуйте ще раз.");
@@ -814,5 +820,52 @@ internal class Program
         }
 
         Console.WriteLine("Запис оновлено.");
+    }
+
+    static void DeleteSession()
+    {
+        if (count == 0)
+        {
+            Console.WriteLine("Пуста таблиця");
+            return;
+        }
+
+        PrintSessionsTable();
+        int number = ReadInt($"Введіть номер запису для видалення (1-{count}): ");
+        if (number < 1 || number > count)
+        {
+            Console.WriteLine("Неправильний номер запису.");
+            return;
+        }
+
+        int index = number - 1;
+        Console.Write($"Ви дійсно хочете видалити сеанс "{movieTitles[index]}"? (т/н): ");
+
+        string confirm = Console.ReadLine();
+        if (confirm == null)
+        {
+            confirm = "";
+        }
+        confirm = confirm.Trim().ToLower();
+
+        if (confirm != "т")
+        {
+            Console.WriteLine("Видалення скасовано.");
+            return;
+        }
+
+        for (int i = index; i < count - 1; i++)
+        {
+            sessionIds[i] = sessionIds[i + 1];
+            movieTitles[i] = movieTitles[i + 1];
+            hallIds[i] = hallIds[i + 1];
+            sessionDates[i] = sessionDates[i + 1];
+            ticketPrices[i] = ticketPrices[i + 1];
+            soldSeats[i] = soldSeats[i + 1];
+            totalSeats[i] = totalSeats[i + 1];
+        }
+
+        count--;
+        Console.WriteLine("Запис видалено.");
     }
 }
