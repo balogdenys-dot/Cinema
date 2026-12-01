@@ -29,11 +29,12 @@ internal class Program
             Console.WriteLine("=== Кінотеатр ===");
             Console.WriteLine("1 — Про програму");
             Console.WriteLine("2 — Таблиця вартості квитків");
-            Console.WriteLine("3 — Завантаження залів та касовий збір за тиждень");
-            Console.WriteLine("4 — Показати всі сеанси");
-            Console.WriteLine("5 — Додати сеанс");
-            Console.WriteLine("6 — Заповнити тестовими сеансами (5 записів)");
-            Console.WriteLine("7 — Підсумки - заповненість % та касовий збір");
+            //Console.WriteLine("3 — Завантаження залів та касовий збір за тиждень");
+            Console.WriteLine("3 — Показати всі сеанси");
+            Console.WriteLine("4 — Додати сеанс");
+            Console.WriteLine("5 — Заповнити тестовими сеансами (5 записів)");
+            Console.WriteLine("6 — Підсумки - заповненість % та касовий збір");
+            Console.WriteLine("7 — Пошук за частиною назви фільму");
             Console.WriteLine("0 — вихід");
             Console.Write("Ваш вибір: ");
             string choice = Console.ReadLine();
@@ -42,11 +43,12 @@ internal class Program
             {
                 case "1": ShowAbout(); Pause(); break;
                 case "2": ShowCostTable(); Pause(); break;
-                case "3": ShowWorkloadTable(values, ref valuesCount); Pause(); break;
-                case "4": PrintSessionsTable(); Pause(); break;
-                case "5": AddSession(); Pause(); break;
-                case "6": AutoSessions(); Pause(); break;
-                case "7": PrintSessionTotals(); Pause(); break;
+                //case "3": ShowWorkloadTable(values, ref valuesCount); Pause(); break;
+                case "3": PrintSessionsTable(); Pause(); break;
+                case "4": AddSession(); Pause(); break;
+                case "5": AutoSessions(); Pause(); break;
+                case "6": PrintSessionTotals(); Pause(); break;
+                case "7": SearchByTitle(); Pause(); break;
                 case "0": running = false; Console.WriteLine("До побачення."); break;
                 default:
                     Console.WriteLine("Немає такого пункту. Спробуйте ще раз.");
@@ -484,16 +486,12 @@ internal class Program
             return;
         }
 
-        Console.WriteLine("№ | Код | Назва фільму | Зал | Дата й час | Ціна | Місця | Заповн.");
-        Console.WriteLine("-------------------------------------------------------------------------");
+        Console.WriteLine("№  | Код | Назва фільму         | Зал | Дата й час       | Ціна   | Місця | Заповн.");
+        Console.WriteLine("------------------------------------------------------------------------------------");
 
         for (int i = 0; i < count; i++)
         {
             string title = movieTitles[i];
-            if (title.Length > 20)
-            {
-                title = title.Substring(0, 17) + "...";
-            }
 
             double fill = 0;
             if (totalSeats[i] > 0)
@@ -501,7 +499,11 @@ internal class Program
                 fill = soldSeats[i] * 100.0 / totalSeats[i];
             }
 
-            Console.WriteLine($"{i + 1} | {sessionIds[i]} | {title} | {hallIds[i]} | {sessionDates[i]:dd.MM.yyyy HH:mm} | {ticketPrices[i]} | {soldSeats[i]}/{totalSeats[i]} | {fill}%");
+            fill = Math.Round(soldSeats[i] * 100.0 / totalSeats[i], 1);
+
+            string seats = $"{soldSeats[i]}/{totalSeats[i]}";
+
+            Console.WriteLine($"{(i + 1),-2} | {sessionIds[i],-3} | {title,-20} | {hallIds[i],-3} | {sessionDates[i]:dd.MM.yyyy HH:mm} | {ticketPrices[i],-6} | {seats,-5} | {fill}%");
         }
 
         Console.WriteLine($"\nКількість записів: {count}");
@@ -509,7 +511,7 @@ internal class Program
 
     static void AutoSessions()
     {
-        string[] testTitles = { "Залізна Людина", "Заласунки", "1+1", "Бджоляр", "Зелена Книга" };
+        string[] testTitles = { "Залізна Людина", "Заласунки", "Таксі 2", "Бджоляр", "Зелена Книга" };
         int[] testHalls = { 1, 2, 1, 3, 2 };
         DateTime[] testDates =
         {
@@ -566,8 +568,7 @@ internal class Program
         {
             return 0.0;
         }
-
-        return sumSold * 100.0 / sumTotal;
+        return Math.Round(sumSold * 100.0 / sumTotal, 1);
     }
 
     static double GetTotalBox(int[] sold, double[] prices, int currentCount)
@@ -600,5 +601,55 @@ internal class Program
         Console.WriteLine($"Кількість сеансів: {count}");
         Console.WriteLine($"Заповненість залів: {fillPercent}%");
         Console.WriteLine($"Касовий збір: {boxOffice} грн");
+    }
+
+    static void SearchByTitle()
+    {
+        if (count == 0)
+        {
+            Console.WriteLine("Пуста таблиця");
+            return;
+        }
+
+        Console.Write("Введіть частину назви фільму для пошуку: ");
+        string findTitle = Console.ReadLine().Trim();
+        if (findTitle.Length <= 0)
+        {
+            Console.WriteLine("Пошук не може бути порожнім");
+            return;
+        }
+
+        int foundCount = 0;
+        for (int i = 0; i < count; i++)
+        {
+            if (movieTitles[i].ToLower().Contains(findTitle.ToLower()))
+            {
+                if (foundCount == 0)
+                {
+                    Console.WriteLine("№  | Код | Назва фільму         | Зал | Дата й час       | Ціна   | Місця | Заповн.");
+                    Console.WriteLine("------------------------------------------------------------------------------------");
+                }
+
+                string title = movieTitles[i];
+                double fill = 0;
+                if (totalSeats[i] > 0)
+                {
+                    fill = soldSeats[i] * 100.0 / totalSeats[i];
+                }
+
+                string seats = $"{soldSeats[i]}/{totalSeats[i]}";
+
+                Console.WriteLine($"{(i + 1),-2} | {sessionIds[i],-3} | {title,-20} | {hallIds[i],-3} | {sessionDates[i]:dd.MM.yyyy HH:mm} | {ticketPrices[i],-6} | {seats,-5} | {fill}%");
+                foundCount++;
+            }
+        }
+        if (foundCount == 0)
+        {
+            Console.WriteLine("Нічого не знайдено.");
+        }
+        else
+        {
+            Console.WriteLine($"\nЗнайдено записів: {foundCount}");
+        }
     }
 }
