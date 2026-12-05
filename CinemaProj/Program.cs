@@ -48,6 +48,7 @@ internal class Program
             Console.WriteLine("10 - Довідник залів - переглянути");
             Console.WriteLine("11 - Довідник залів - додати категорію");
             Console.WriteLine("12 — Довідник залів - увімкнути/вимкнути");
+            Console.WriteLine("13 - Зведена таблиця");
             Console.WriteLine("0 — вихід");
             Console.Write("Ваш вибір: ");
             string choice = Console.ReadLine();
@@ -67,6 +68,7 @@ internal class Program
                 case "10": PrintHallsCats(); Pause(); break;
                 case "11": AddHallCategory(); Pause(); break;
                 case "12": TurnONOFF(); Pause(); break;
+                case "13": SummaryMH(); Pause(); break;
                 case "0": running = false; Console.WriteLine("До побачення."); break;
                 default:
                     Console.WriteLine("Немає такого пункту. Спробуйте ще раз.");
@@ -771,7 +773,6 @@ internal class Program
             Console.WriteLine("Пуста таблиця");
             return;
         }
-
         double minPrice = ReadDouble("Введіть мінімальну ціну квитка (від): ");
         double maxPrice = ReadDouble("Введіть максимальну ціну квитка (до): ");
 
@@ -1071,7 +1072,7 @@ internal class Program
             return;
         }
 
-        PrintHallsDirectory();
+        PrintHallsCats();
         int num = ReadInt("Введіть номер позиції для увімкнення/вимкнення: ");
         if (num < 1 || num > hallCatCount)
         {
@@ -1089,6 +1090,86 @@ internal class Program
         {
             Console.WriteLine($"Зал {hallCatNames[idx]} вимкнено");
         }
+    }
+
+
+    static int HallIndex(int id)
+    {
+        for (int i = 0; i < hallCatCount; i++)
+        {
+            if (hallCatIds[i] == id)
+            {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    static int[,] SessionsMassive()
+    {
+        int[,] MonthHall = new int[hallCatCount, 12];
+        for (int k = 0; k < count; k++)
+        {
+            int row = HallIndex(hallIds[k]);
+            int col = sessionDates[k].Month - 1;
+            if (row >= 0 && col >= 0 && col < 12)
+            {
+                MonthHall[row, col]++;
+            }
+        }
+        return MonthHall;
+    }
+
+    static void SummaryMH()
+    {
+        if (hallCatCount == 0)
+        {
+            Console.WriteLine("Довідник залів порожній");
+            return;
+        }
+
+        int[,] MonthHall = SessionsMassive();
+        int rows = MonthHall.GetLength(0);
+        int cols = MonthHall.GetLength(1);
+
+        Console.WriteLine("===Зведена таблиця: Зали / Місяці ===");
+        Console.Write("Зал\t\t");
+        for (int j = 0; j < cols; j++)
+        {
+            Console.Write($"М{j + 1}\t");
+        }
+        Console.WriteLine("Разом");
+
+        int[] colTotals = new int[cols];
+        int grandTotal = 0;
+
+        for (int i = 0; i < rows; i++)
+        {
+            int rowTotal = 0;
+            Console.Write($"{hallCatNames[i]}\t");
+
+            for (int j = 0; j < cols; j++)
+            {
+                int val = MonthHall[i, j];
+                Console.Write($"{val}\t");
+                rowTotal += val;
+                colTotals[j] += val;
+            }
+
+            Console.WriteLine(rowTotal);
+            grandTotal += rowTotal;
+        }
+
+        Console.Write("Разом\t\t");
+        int colSumCheck = 0;
+        for (int j = 0; j < cols; j++)
+        {
+            Console.Write($"{colTotals[j]}\t");
+            colSumCheck += colTotals[j];
+        }
+        Console.WriteLine(grandTotal);
+
+        Console.WriteLine($"Cума рядків = {grandTotal} | сума стовпців = {colSumCheck}");
     }
 
 }
