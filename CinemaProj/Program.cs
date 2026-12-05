@@ -47,6 +47,7 @@ internal class Program
             Console.WriteLine("9 - Змінити запис за номером");
             Console.WriteLine("10 - Довідник залів - переглянути");
             Console.WriteLine("11 - Довідник залів - додати категорію");
+            Console.WriteLine("12 — Довідник залів - увімкнути/вимкнути");
             Console.WriteLine("0 — вихід");
             Console.Write("Ваш вибір: ");
             string choice = Console.ReadLine();
@@ -65,6 +66,7 @@ internal class Program
                 case "9": EditSession(); Pause(); break;
                 case "10": PrintHallsCats(); Pause(); break;
                 case "11": AddHallCategory(); Pause(); break;
+                case "12": TurnONOFF(); Pause(); break;
                 case "0": running = false; Console.WriteLine("До побачення."); break;
                 default:
                     Console.WriteLine("Немає такого пункту. Спробуйте ще раз.");
@@ -400,7 +402,7 @@ internal class Program
     {
         if (count == Capacity)
         {
-            Console.WriteLine("Сховище заповнене, видаліть щось зайве.");
+            Console.WriteLine("Сховище заповнене, видаліть сеанс");
             return;
         }
 
@@ -412,6 +414,30 @@ internal class Program
         double price;
         int capacity;
         int sold;
+
+        int activeCount = 0;
+        for (int i = 0; i < hallCatCount; i++)
+        {
+            if (hallCatActive[i])
+            {
+                activeCount++;
+            }
+        }
+
+        if (activeCount == 0)
+        {
+            Console.WriteLine("Немає активних залів у довіднику");
+            return;
+        }
+
+        Console.WriteLine("Активні зали:");
+        for (int i = 0; i < hallCatCount; i++)
+        {
+            if (hallCatActive[i])
+            {
+                Console.WriteLine($"  Код {hallCatIds[i]} — {hallCatNames[i]}");
+            }
+        }
 
         while (true)
         {
@@ -429,12 +455,21 @@ internal class Program
 
         while (true)
         {
-            hallId = ReadInt("Код залу (1-10): ");
-            if (hallId >= 1 && hallId <= 10)
+            hallId = ReadInt("Введіть код залу зі списку активних: ");
+            bool foundActive = false;
+            for (int i = 0; i < hallCatCount; i++)
+            {
+                if (hallCatIds[i] == hallId && hallCatActive[i])
+                {
+                    foundActive = true;
+                    break;
+                }
+            }
+            if (foundActive)
             {
                 break;
             }
-            Console.WriteLine("Помилка! Код залу не може перевищувати 10 або бути меншим за 1.");
+            Console.WriteLine("Помилка! Оберіть код наявного та активного залу.");
         }
 
         while (true)
@@ -1012,6 +1047,47 @@ internal class Program
                 status = "вимкнений";
             }
             Console.WriteLine($"{(i + 1),-2} | {hallCatIds[i],-3} | {hallCatNames[i],-20} | {status}");
+        }
+    }
+
+
+    static string HallName(int id)
+    {
+        for (int i = 0; i < hallCatCount; i++)
+        {
+            if (hallCatIds[i] == id)
+            {
+                return hallCatNames[i];
+            }
+        }
+        return "";
+    }
+
+    static void TurnONOFF()
+    {
+        if (hallCatCount == 0)
+        {
+            Console.WriteLine("Довідник залів порожній");
+            return;
+        }
+
+        PrintHallsDirectory();
+        int num = ReadInt("Введіть номер позиції для увімкнення/вимкнення: ");
+        if (num < 1 || num > hallCatCount)
+        {
+            Console.WriteLine("Неправильний номер позиції");
+            return;
+        }
+
+        int idx = num - 1;
+        hallCatActive[idx] = !hallCatActive[idx];
+        if (hallCatActive[idx])
+        {
+            Console.WriteLine($"Зал {hallCatNames[idx]} увімкнено");
+        }
+        else
+        {
+            Console.WriteLine($"Зал {hallCatNames[idx]} вимкнено");
         }
     }
 
