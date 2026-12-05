@@ -592,7 +592,7 @@ internal class Program
         return total;
     }
 
-    
+
 
     static void PrintSessionTotals()
     {
@@ -822,3 +822,53 @@ internal class Program
         Console.WriteLine("Запис оновлено");
 
     }
+
+    static void DeleteSession()
+    {
+        if (count == 0)
+        {
+            Console.WriteLine("Пуста таблиця");
+            return;
+        }
+
+        PrintSessionsTable();
+        int number = ReadInt($"\nВведіть номер запису для видалення (1-{count}): ");
+        if (number < 1 || number > count)
+        {
+            Console.WriteLine("Неправильний номер запису.");
+            return;
+        }
+
+        int index = number - 1;
+        Console.Write($"Підтвердити видалення сеансу «{movieTitles[index]}» (так/ні): ");
+        string confirm = Console.ReadLine();
+        if (confirm == null || confirm.Trim().ToLower() != "так")
+        {
+            Console.WriteLine("Видалення скасовано.");
+            return;
+        }
+
+        for (int i = index; i < count - 1; i++)
+        {
+            sessionIds[i] = sessionIds[i + 1];
+            movieTitles[i] = movieTitles[i + 1];
+            hallIds[i] = hallIds[i + 1];
+            sessionDates[i] = sessionDates[i + 1];
+            ticketPrices[i] = ticketPrices[i + 1];
+            soldSeats[i] = soldSeats[i + 1];
+            totalSeats[i] = totalSeats[i + 1];
+        }
+
+        sessionIds[count - 1] = 0;
+        movieTitles[count - 1] = "";
+        hallIds[count - 1] = 0;
+        sessionDates[count - 1] = DateTime.MinValue;
+        ticketPrices[count - 1] = 0;
+        soldSeats[count - 1] = 0;
+        totalSeats[count - 1] = 0;
+
+        count--;
+        Console.WriteLine("Запис видалено.");
+    }
+
+}
