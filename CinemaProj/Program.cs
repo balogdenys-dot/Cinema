@@ -592,22 +592,78 @@ internal class Program
         return total;
     }
 
+    static bool CalculateTotals(out double fillPercent, out double boxOffice, out double minPrice, out int minNum, out double maxPrice, out int maxNum, out double avgPrice)
+    {
+        if (count <= 0)
+        {
+            fillPercent = 0;
+            boxOffice = 0;
+            minPrice = 0;
+            minNum = -1;
+            maxPrice = 0;
+            maxNum = -1;
+            avgPrice = 0;
+            return false;
+        }
 
+        int sumSold = 0;
+        int sumTotal = 0;
+        boxOffice = 0;
+
+        double sumPrices = 0;
+        minPrice = ticketPrices[0];
+        minNum = 1;
+        maxPrice = ticketPrices[0];
+        maxNum = 1;
+
+        for (int i = 0; i < count; i++)
+        {
+            sumSold += soldSeats[i];
+            sumTotal += totalSeats[i];
+            boxOffice += soldSeats[i] * ticketPrices[i];
+
+            sumPrices += ticketPrices[i];
+
+            if (ticketPrices[i] < minPrice)
+            {
+                minPrice = ticketPrices[i];
+                minNum = i + 1;
+            }
+
+            if (ticketPrices[i] > maxPrice)
+            {
+                maxPrice = ticketPrices[i];
+                maxNum = i + 1;
+            }
+        }
+
+        if (sumTotal > 0)
+        {
+            fillPercent = Math.Round(sumSold * 100.0 / sumTotal);
+        }
+        else
+        {
+            fillPercent = 0.0;
+        }
+
+        avgPrice = Math.Round(sumPrices / count);
+        return true;
+    }
 
     static void PrintSessionTotals()
     {
-        if (count == 0)
+        if (!CalculateTotals(out double fillPercent, out double boxOffice, out double minPrice, out int minNum, out double maxPrice, out int maxNum, out double avgPrice))
         {
             Console.WriteLine("Сховище порожнє: підсумкова величина не розрахована.");
             return;
         }
 
-        double fillPercent = GetFillPercentage(soldSeats, totalSeats, count);
-        double boxOffice = GetTotalBox(soldSeats, ticketPrices, count);
-
         Console.WriteLine($"Кількість сеансів: {count}");
         Console.WriteLine($"Заповненість залів: {fillPercent}%");
         Console.WriteLine($"Касовий збір: {boxOffice} грн");
+        Console.WriteLine($"Найменша ціна квитка: {minPrice} грн (номер запису: {minNum})");
+        Console.WriteLine($"Найбільша ціна квитка: {maxPrice} грн (номер запису: {maxNum})");
+        Console.WriteLine($"Середня ціна квитка: {avgPrice} грн");
     }
 
     static void SearchByTitle()
