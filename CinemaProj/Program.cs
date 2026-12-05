@@ -711,6 +711,114 @@ internal class Program
         }
     }
 
+    static void EditSession()
+    {
+        if (count == 0)
+        {
+            Console.WriteLine("Пуста таблиця");
+            return;
+        }
 
+        PrintSessionsTable();
+        int number = ReadInt($"\nВведіть номер запису для зміни (1-{count}): ");
+        if (number < 1 || number > count)
+        {
+            Console.WriteLine("Неправильний номер запису");
+            return;
+        }
 
-}
+        int index = number - 1;
+        Console.WriteLine($"Редагування запису № {number} (Код {sessionIds[index]} не редагується). Порожній Enter лишає поле без змін");
+
+        Console.Write($"Назва фільму ({movieTitles[index]}): ");
+        string newTitle = Console.ReadLine();
+        if (newTitle != null && newTitle != "")
+        {
+            if (newTitle.Trim().Length >= 2)
+            {
+                movieTitles[index] = newTitle.Trim();
+            }
+            else
+            {
+                Console.WriteLine("Назва занадто коротка, залишено без змін.");
+            }
+        }
+
+        Console.Write($"Код залу ({hallIds[index]}): ");
+        string newHall = Console.ReadLine();
+        if (newHall != null && newHall != "")
+        {
+            if (int.TryParse(newHall, out int h) && h >= 1 && h <= 10)
+            {
+                hallIds[index] = h;
+            }
+            else
+            {
+                Console.WriteLine("Некоректний код залу, залишено без змін");
+            }
+        }
+
+        Console.Write($"Дата й час ({sessionDates[index]:dd.MM.yyyy HH:mm}): ");
+        string newDate = Console.ReadLine();
+        if (newDate != null && newDate != "")
+        {
+            if (DateTime.TryParseExact(
+                newDate.Trim(),
+                new[] { "dd.MM.yyyy HH:mm", "dd.MM.yyyy H:mm", "dd.MM.yyyy" },
+                System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.None,
+                out DateTime dt))
+            {
+                sessionDates[index] = dt;
+            }
+            else
+            {
+                Console.WriteLine("Некоректна дата, залишено без змін.");
+            }
+        }
+
+        Console.Write($"Ціна квитка ({ticketPrices[index]}): ");
+        string newPrice = Console.ReadLine();
+        if (newPrice != null && newPrice != "")
+        {
+            if (double.TryParse(newPrice, out double p) && p > 0 && p <= 10000)
+            {
+                ticketPrices[index] = p;
+            }
+            else
+            {
+                Console.WriteLine("Некоректна ціна, залишено без змін");
+            }
+        }
+
+        Console.Write($"Усього місць ({totalSeats[index]}): ");
+        string newTotal = Console.ReadLine();
+        if (newTotal != null && newTotal != "")
+        {
+            if (int.TryParse(newTotal, out int t) && t >= 1 && t <= 80)
+            {
+                totalSeats[index] = t;
+            }
+            else
+            {
+                Console.WriteLine("Некоректна кількість місць, залишено без змін");
+            }
+        }
+
+        Console.Write($"Продано місць ({soldSeats[index]}): ");
+        string newSold = Console.ReadLine();
+        if (newSold != null && newSold != "")
+        {
+            if (int.TryParse(newSold, out int s) && s >= 0 && s <= totalSeats[index])
+            {
+                soldSeats[index] = s;
+            }
+            else
+            {
+                Console.WriteLine("Некоректна кількість проданих місць, залишено без змін");
+            }
+        }
+
+        Console.WriteLine("Запис оновлено");
+
+    }
