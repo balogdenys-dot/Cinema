@@ -68,7 +68,7 @@ internal class Program
                 case "10": PrintHallsCats(); Pause(); break;
                 case "11": AddHallCategory(); Pause(); break;
                 case "12": TurnONOFF(); Pause(); break;
-                case "13": SummaryMH(); Pause(); break;
+                case "13": int mode = ReadInt("Режим (1 — кількість сеансів, 2 — касовий збір): "); if (mode == 1 || mode == 2) { SummaryMH(mode);else{Console.WriteLine("Некоректний режим."); } Pause(); break;
                 case "0": running = false; Console.WriteLine("До побачення."); break;
                 default:
                     Console.WriteLine("Немає такого пункту. Спробуйте ще раз.");
@@ -1105,22 +1105,29 @@ internal class Program
         return -1;
     }
 
-    static int[,] SessionsMassive()
+    static double[,] SessionsMassive(int mode)
     {
-        int[,] MonthHall = new int[hallCatCount, 12];
+        double[,] MonthHall = new double[hallCatCount, 12];
         for (int k = 0; k < count; k++)
         {
             int row = HallIndex(hallIds[k]);
             int col = sessionDates[k].Month - 1;
             if (row >= 0 && col >= 0 && col < 12)
             {
-                MonthHall[row, col]++;
+                if (mode == 1)
+                {
+                    MonthHall[row, col] += 1;
+                }
+                else
+                {
+                    MonthHall[row, col] += soldSeats[k] * ticketPrices[k];
+                }
             }
         }
         return MonthHall;
     }
 
-    static void SummaryMH()
+    static void SummaryMH(int mode)
     {
         if (hallCatCount == 0)
         {
@@ -1128,11 +1135,19 @@ internal class Program
             return;
         }
 
-        int[,] MonthHall = SessionsMassive();
+        double[,] MonthHall = SessionsMassive(mode);
         int rows = MonthHall.GetLength(0);
         int cols = MonthHall.GetLength(1);
 
-        Console.WriteLine("===Зведена таблиця: Зали / Місяці ===");
+        if (mode == 1)
+        {
+            Console.WriteLine("=== Зведена таблиця: Кількість сеансів (Зали / Місяці) ===");
+        }
+        else
+        {
+            Console.WriteLine("=== Зведена таблиця: Касовий збір, грн (Зали / Місяці) ===");
+        }
+
         Console.Write("Зал\t\t");
         for (int j = 0; j < cols; j++)
         {
@@ -1140,17 +1155,17 @@ internal class Program
         }
         Console.WriteLine("Разом");
 
-        int[] colTotals = new int[cols];
-        int grandTotal = 0;
+        double[] colTotals = new double[cols];
+        double grandTotal = 0;
 
         for (int i = 0; i < rows; i++)
         {
-            int rowTotal = 0;
+            double rowTotal = 0;
             Console.Write($"{hallCatNames[i]}\t");
 
             for (int j = 0; j < cols; j++)
             {
-                int val = MonthHall[i, j];
+                double val = MonthHall[i, j];
                 Console.Write($"{val}\t");
                 rowTotal += val;
                 colTotals[j] += val;
@@ -1161,7 +1176,7 @@ internal class Program
         }
 
         Console.Write("Разом\t\t");
-        int colSumCheck = 0;
+        double colSumCheck = 0;
         for (int j = 0; j < cols; j++)
         {
             Console.Write($"{colTotals[j]}\t");
@@ -1169,7 +1184,14 @@ internal class Program
         }
         Console.WriteLine(grandTotal);
 
-        Console.WriteLine($"Cума рядків = {grandTotal} | сума стовпців = {colSumCheck}");
-    }
+        Console.WriteLine($"Сума рядків = {grandTotal} | Сума стовпців = {colSumCheck}");
+        if (grandTotal == colSumCheck)
+        {
+            Console.WriteLine("Сума підсумків рядків дорівнює сумі підсумків стовпців");
+        }
+        else
+        {
+            Console.WriteLine("Суми рядків і стовпців не збігаються");
+        }
 
-}
+    }
