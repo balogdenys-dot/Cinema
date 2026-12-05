@@ -38,7 +38,6 @@ internal class Program
             Console.WriteLine("7 — Пошук за частиною назви фільму");
             Console.WriteLine("8 — Пошук за діапазоном ціни квитка");
             Console.WriteLine("9 — Змінити запис за номером");
-            Console.WriteLine("10 — Видалити запис за номером");
             Console.WriteLine("0 — вихід");
             Console.Write("Ваш вибір: ");
             string choice = Console.ReadLine();
@@ -47,7 +46,7 @@ internal class Program
             {
                 case "1": ShowAbout(); Pause(); break;
                 case "2": ShowCostTable(); Pause(); break;
-                //case "3": ShowWorkloadTable(values, ref valuesCount); Pause(); break;
+                //case "3": ShowloadTable(values, ref valuesCount); Pause(); break;
                 case "3": PrintSessionsTable(); Pause(); break;
                 case "4": AddSession(); Pause(); break;
                 case "5": AutoSessions(); Pause(); break;
@@ -55,7 +54,6 @@ internal class Program
                 case "7": SearchByTitle(); Pause(); break;
                 case "8": SearchByPrice(); Pause(); break;
                 case "9": EditSession(); Pause(); break;
-                case "10": DeleteSession(); Pause(); break;
                 case "0": running = false; Console.WriteLine("До побачення."); break;
                 default:
                     Console.WriteLine("Немає такого пункту. Спробуйте ще раз.");
@@ -106,7 +104,7 @@ internal class Program
         }
     }
 
-    static void ShowWorkloadTable(double[] values, ref int count)
+    static void ShowloadTable(double[] values, ref int count)
     {
         const int maxSeats = 80;
         int totalTickets = 0;
@@ -594,78 +592,22 @@ internal class Program
         return total;
     }
 
-    static bool CalculateTotals(out double fillPercent, out double boxOffice, out double minPrice, out int minNum, out double maxPrice, out int maxNum, out double avgPrice)
-    {
-        if (count <= 0)
-        {
-            fillPercent = 0;
-            boxOffice = 0;
-            minPrice = 0;
-            minNum = -1;
-            maxPrice = 0;
-            maxNum = -1;
-            avgPrice = 0;
-            return false;
-        }
-
-        int sumSold = 0;
-        int sumTotal = 0;
-        boxOffice = 0;
-
-        double sumPrices = 0;
-        minPrice = ticketPrices[0];
-        minNum = 1;
-        maxPrice = ticketPrices[0];
-        maxNum = 1;
-
-        for (int i = 0; i < count; i++)
-        {
-            sumSold += soldSeats[i];
-            sumTotal += totalSeats[i];
-            boxOffice += soldSeats[i] * ticketPrices[i];
-
-            sumPrices += ticketPrices[i];
-
-            if (ticketPrices[i] < minPrice)
-            {
-                minPrice = ticketPrices[i];
-                minNum = i + 1;
-            }
-
-            if (ticketPrices[i] > maxPrice)
-            {
-                maxPrice = ticketPrices[i];
-                maxNum = i + 1;
-            }
-        }
-
-        if (sumTotal > 0)
-        {
-            fillPercent = Math.Round(sumSold * 100.0 / sumTotal);
-        }
-        else
-        {
-            fillPercent = 0.0;
-        }
-
-        avgPrice = Math.Round(sumPrices / count);
-        return true;
-    }
+    
 
     static void PrintSessionTotals()
     {
-        if (!CalculateTotals(out double fillPercent, out double boxOffice, out double minPrice, out int minNum, out double maxPrice, out int maxNum, out double avgPrice))
+        if (count == 0)
         {
             Console.WriteLine("Сховище порожнє: підсумкова величина не розрахована.");
             return;
         }
 
+        double fillPercent = GetFillPercentage(soldSeats, totalSeats, count);
+        double boxOffice = GetTotalBox(soldSeats, ticketPrices, count);
+
         Console.WriteLine($"Кількість сеансів: {count}");
         Console.WriteLine($"Заповненість залів: {fillPercent}%");
         Console.WriteLine($"Касовий збір: {boxOffice} грн");
-        Console.WriteLine($"Найменша ціна квитка: {minPrice} грн (номер запису: {minNum})");
-        Console.WriteLine($"Найбільша ціна квитка: {maxPrice} грн (номер запису: {maxNum})");
-        Console.WriteLine($"Середня ціна квитка: {avgPrice} грн");
     }
 
     static void SearchByTitle()
@@ -769,161 +711,6 @@ internal class Program
         }
     }
 
-    static void EditSession()
-    {
-        if (count == 0)
-        {
-            Console.WriteLine("Пуста таблиця");
-            return;
-        }
 
-        PrintSessionsTable();
-        int number = ReadInt($"\nВведіть номер запису для зміни (1-{count}): ");
-        if (number < 1 || number > count)
-        {
-            Console.WriteLine("Неправильний номер запису.");
-            return;
-        }
 
-        int index = number - 1;
-        Console.WriteLine($"Редагування запису № {number} (Код {sessionIds[index]} не редагується). Порожній Enter лишає поле без змін.");
-
-        Console.Write($"Назва фільму ({movieTitles[index]}): ");
-        string newTitle = Console.ReadLine();
-        if (!string.IsNullOrEmpty(newTitle))
-        {
-            if (newTitle.Trim().Length >= 2)
-            {
-                movieTitles[index] = newTitle.Trim();
-            }
-            else
-            {
-                Console.WriteLine("Назва занадто коротка, залишено без змін.");
-            }
-        }
-
-        Console.Write($"Код залу ({hallIds[index]}): ");
-        string newHall = Console.ReadLine();
-        if (!string.IsNullOrEmpty(newHall))
-        {
-            if (int.TryParse(newHall, out int h) && h >= 1 && h <= 10)
-            {
-                hallIds[index] = h;
-            }
-            else
-            {
-                Console.WriteLine("Некоректний код залу, залишено без змін.");
-            }
-        }
-
-        Console.Write($"Дата й час ({sessionDates[index]:dd.MM.yyyy HH:mm}): ");
-        string newDate = Console.ReadLine();
-        if (!string.IsNullOrEmpty(newDate))
-        {
-            if (DateTime.TryParseExact(
-                newDate.Trim(),
-                new[] { "dd.MM.yyyy HH:mm", "dd.MM.yyyy H:mm", "dd.MM.yyyy" },
-                System.Globalization.CultureInfo.InvariantCulture,
-                System.Globalization.DateTimeStyles.None,
-                out DateTime dt))
-            {
-                sessionDates[index] = dt;
-            }
-            else
-            {
-                Console.WriteLine("Некоректна дата, залишено без змін.");
-            }
-        }
-
-        Console.Write($"Ціна квитка ({ticketPrices[index]}): ");
-        string newPrice = Console.ReadLine();
-        if (!string.IsNullOrEmpty(newPrice))
-        {
-            if (double.TryParse(newPrice, out double p) && p > 0 && p <= 10000)
-            {
-                ticketPrices[index] = p;
-            }
-            else
-            {
-                Console.WriteLine("Некоректна ціна, залишено без змін.");
-            }
-        }
-
-        Console.Write($"Усього місць ({totalSeats[index]}): ");
-        string newTotal = Console.ReadLine();
-        if (!string.IsNullOrEmpty(newTotal))
-        {
-            if (int.TryParse(newTotal, out int t) && t >= 1 && t <= 80)
-            {
-                totalSeats[index] = t;
-            }
-            else
-            {
-                Console.WriteLine("Некоректна кількість місць, залишено без змін.");
-            }
-        }
-
-        Console.Write($"Продано місць ({soldSeats[index]}): ");
-        string newSold = Console.ReadLine();
-        if (!string.IsNullOrEmpty(newSold))
-        {
-            if (int.TryParse(newSold, out int s) && s >= 0 && s <= totalSeats[index])
-            {
-                soldSeats[index] = s;
-            }
-            else
-            {
-                Console.WriteLine("Некоректна кількість проданих місць, залишено без змін.");
-            }
-        }
-
-        Console.WriteLine("Запис оновлено.");
-    }
-
-    static void DeleteSession()
-    {
-        if (count == 0)
-        {
-            Console.WriteLine("Пуста таблиця");
-            return;
-        }
-
-        PrintSessionsTable();
-        int number = ReadInt($"Введіть номер запису для видалення (1-{count}): ");
-        if (number < 1 || number > count)
-        {
-            Console.WriteLine("Неправильний номер запису.");
-            return;
-        }
-
-        int index = number - 1;
-        Console.Write($"Ви дійсно хочете видалити сеанс {movieTitles[index]}? (т/н): ");
-
-        string confirm = Console.ReadLine();
-        if (confirm == null)
-        {
-            confirm = "";
-        }
-        confirm = confirm.Trim().ToLower();
-
-        if (confirm != "т")
-        {
-            Console.WriteLine("Видалення скасовано.");
-            return;
-        }
-
-        for (int i = index; i < count - 1; i++)
-        {
-            sessionIds[i] = sessionIds[i + 1];
-            movieTitles[i] = movieTitles[i + 1];
-            hallIds[i] = hallIds[i + 1];
-            sessionDates[i] = sessionDates[i + 1];
-            ticketPrices[i] = ticketPrices[i + 1];
-            soldSeats[i] = soldSeats[i + 1];
-            totalSeats[i] = totalSeats[i + 1];
-        }
-
-        count--;
-        Console.WriteLine("Запис видалено.");
-    }
 }
