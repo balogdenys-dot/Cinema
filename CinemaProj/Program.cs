@@ -5,6 +5,7 @@ namespace Program;
 internal class Program
 {
     const int Capacity = 100;
+    const int CatCapacity = 20;
 
     static int[] sessionIds = new int[Capacity];
     static string[] movieTitles = new string[Capacity];
@@ -17,6 +18,12 @@ internal class Program
     static int count = 0;
     static int nextId = 1;
 
+    static int[] hallCatIds = new int[CatCapacity];
+    static string[] hallCatNames = new string[CatCapacity];
+    static bool[] hallCatActive = new bool[CatCapacity];
+    static int hallCatCount = 0;
+    static int nextHallCatId = 1;
+
     static void Main(string[] args)
     {
         Console.OutputEncoding = Encoding.UTF8;
@@ -28,16 +35,18 @@ internal class Program
         while (running)
         {
             Console.WriteLine("=== Кінотеатр ===");
-            Console.WriteLine("1 — Про програму");
-            Console.WriteLine("2 — Таблиця вартості квитків");
-            //Console.WriteLine("3 — Завантаження залів та касовий збір за тиждень");
-            Console.WriteLine("3 — Показати всі сеанси");
-            Console.WriteLine("4 — Додати сеанс");
-            Console.WriteLine("5 — Заповнити тестовими сеансами (5 записів)");
-            Console.WriteLine("6 — Підсумки - заповненість % та касовий збір");
-            Console.WriteLine("7 — Пошук за частиною назви фільму");
-            Console.WriteLine("8 — Пошук за діапазоном ціни квитка");
-            Console.WriteLine("9 — Змінити запис за номером");
+            Console.WriteLine("1 - Про програму");
+            Console.WriteLine("2 - Таблиця вартості квитків");
+            //Console.WriteLine("3 - Завантаження залів та касовий збір за тиждень");
+            Console.WriteLine("3 - Показати всі сеанси");
+            Console.WriteLine("4 - Додати сеанс");
+            Console.WriteLine("5 - Заповнити тестовими сеансами (5 записів)");
+            Console.WriteLine("6 - Підсумки - заповненість % та касовий збір");
+            Console.WriteLine("7 - Пошук за частиною назви фільму");
+            Console.WriteLine("8 - Пошук за діапазоном ціни квитка");
+            Console.WriteLine("9 - Змінити запис за номером");
+            Console.WriteLine("10 - Довідник залів - переглянути");
+            Console.WriteLine("11 - Довідник залів - додати категорію");
             Console.WriteLine("0 — вихід");
             Console.Write("Ваш вибір: ");
             string choice = Console.ReadLine();
@@ -54,6 +63,8 @@ internal class Program
                 case "7": SearchByTitle(); Pause(); break;
                 case "8": SearchByPrice(); Pause(); break;
                 case "9": EditSession(); Pause(); break;
+                case "10": PrintHallsCats(); Pause(); break;
+                case "11": AddHallCategory(); Pause(); break;
                 case "0": running = false; Console.WriteLine("До побачення."); break;
                 default:
                     Console.WriteLine("Немає такого пункту. Спробуйте ще раз.");
@@ -405,12 +416,15 @@ internal class Program
         while (true)
         {
             Console.Write("Назва фільму: ");
-            title = (Console.ReadLine() ?? "").Trim();
+            string rawTitle = Console.ReadLine();
+            if (rawTitle != null)
+            {
+                title = rawTitle.Trim();
+            }
             if (title.Length >= 2)
             {
                 break;
             }
-            Console.WriteLine("Помилка! Введіть назву (не менше 2 символів).");
         }
 
         while (true)
@@ -426,13 +440,12 @@ internal class Program
         while (true)
         {
             Console.Write("Дата й час (дд.ММ.рррр ГГ:хх): ");
-            string rawDate = (Console.ReadLine() ?? "").Trim();
-            if (DateTime.TryParseExact(
-                rawDate,
-                new[] { "dd.MM.yyyy HH:mm", "dd.MM.yyyy H:mm", "dd.MM.yyyy" },
-                System.Globalization.CultureInfo.InvariantCulture,
-                System.Globalization.DateTimeStyles.None,
-                out dateTime))
+            string rawDate = Console.ReadLine();
+            if (rawDate != null)
+            {
+                rawDate = rawDate.Trim();
+            }
+            if (DateTime.TryParse(rawDate, out dateTime))
             {
                 break;
             }
@@ -693,7 +706,6 @@ internal class Program
                     Console.WriteLine("------------------------------------------------------------------------------------");
                 }
 
-                string title = movieTitles[i];
                 double fill = 0;
                 if (totalSeats[i] > 0)
                 {
@@ -701,6 +713,7 @@ internal class Program
                 }
 
                 string seats = $"{soldSeats[i]}/{totalSeats[i]}";
+                string title = movieTitles[i];
 
                 Console.WriteLine($"{(i + 1),-2} | {sessionIds[i],-3} | {title,-20} | {hallIds[i],-3} | {sessionDates[i]:dd.MM.yyyy HH:mm} | {ticketPrices[i],-6} | {seats,-5} | {fill}%");
                 foundCount++;
@@ -744,6 +757,7 @@ internal class Program
                     Console.WriteLine("------------------------------------------------------------------------------------");
                 }
 
+                string title = movieTitles[i];
                 double fill = 0;
                 if (totalSeats[i] > 0)
                 {
@@ -925,6 +939,80 @@ internal class Program
 
         count--;
         Console.WriteLine("Запис видалено.");
+    }
+
+
+
+
+
+
+
+
+
+
+
+    static void AddHallCategory()
+    {
+        if (hallCatCount == CatCapacity)
+        {
+            Console.WriteLine("Довідник залів заповнений");
+            return;
+        }
+
+        string name = "";
+        while (true)
+        {
+            Console.Write("Назва залу: ");
+            string raw = Console.ReadLine();
+            if (raw != null)
+            {
+                name = raw.Trim();
+            }
+            if (name.Length >= 2)
+            {
+                break;
+            }
+            Console.WriteLine("Помилка! Введіть назву залу - не менше 2 символів");
+        }
+
+        for (int i = 0; i < hallCatCount; i++)
+        {
+            if (hallCatNames[i].ToLower() == name.ToLower())
+            {
+                Console.WriteLine("Така назва залу вже є у довіднику.");
+                return;
+            }
+        }
+
+        hallCatIds[hallCatCount] = nextHallCatId;
+        hallCatNames[hallCatCount] = name;
+        hallCatActive[hallCatCount] = true;
+
+        hallCatCount++;
+        nextHallCatId++;
+
+        Console.WriteLine($"Додано зал {name} з кодом {hallCatIds[hallCatCount - 1]}");
+    }
+
+    static void PrintHallsCats()
+    {
+        if (hallCatCount == 0)
+        {
+            Console.WriteLine("Довідник залів порожній");
+            return;
+        }
+
+        Console.WriteLine("№  | Код | Назва залу           | Статус");
+        Console.WriteLine("------------------------------------------");
+        for (int i = 0; i < hallCatCount; i++)
+        {
+            string status = "активний";
+            if (!hallCatActive[i])
+            {
+                status = "вимкнений";
+            }
+            Console.WriteLine($"{(i + 1),-2} | {hallCatIds[i],-3} | {hallCatNames[i],-20} | {status}");
+        }
     }
 
 }
