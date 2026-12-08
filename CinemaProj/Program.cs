@@ -1260,6 +1260,32 @@ internal class Program
 
             return value.Substring(0, width - 3) + "...";
         }
+
+    static bool MatchingSearch(string text, string query, bool startsWithOnly)
+    {
+        if (text == null || query == null)
+        {
+            return false;
+        }
+
+        string a = text.ToLower();
+        string b = query.ToLower();
+
+        if (b.Length == 0)
+        {
+            return false;
+        }
+
+        if (startsWithOnly)
+        {
+            return a.StartsWith(b);
+        }
+        else
+        {
+            return a.Contains(b);
+        }
+    }
+
     
 
 
