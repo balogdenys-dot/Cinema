@@ -44,11 +44,12 @@ internal class Program
             Console.WriteLine("6 - Підсумки - заповненість % та касовий збір");
             Console.WriteLine("7 - Пошук за частиною назви фільму");
             Console.WriteLine("8 - Пошук за діапазоном ціни квитка");
-            Console.WriteLine("9 - Змінити запис за номером");
-            Console.WriteLine("10 - Довідник залів - переглянути");
-            Console.WriteLine("11 - Довідник залів - додати категорію");
-            Console.WriteLine("12 — Довідник залів - увімкнути/вимкнути");
-            Console.WriteLine("13 - Зведена таблиця");
+            Console.WriteLine("9 - Пошук кілька сеансів");
+            Console.WriteLine("10 - Змінити запис за номером");
+            Console.WriteLine("11 - Довідник залів - переглянути");
+            Console.WriteLine("12 - Довідник залів - додати категорію");
+            Console.WriteLine("13 — Довідник залів - увімкнути/вимкнути");
+            Console.WriteLine("14 - Зведена таблиця");
             Console.WriteLine("0 — вихід");
             Console.Write("Ваш вибір: ");
             string choice = Console.ReadLine();
@@ -64,11 +65,12 @@ internal class Program
                 case "6": PrintSessionTotals(); Pause(); break;
                 case "7": SearchByTitle(); Pause(); break;
                 case "8": SearchByPrice(); Pause(); break;
-                case "9": EditSession(); Pause(); break;
-                case "10": PrintHallsCats(); Pause(); break;
-                case "11": AddHallCategory(); Pause(); break;
-                case "12": TurnONOFF(); Pause(); break;
-                case "13": int mode = ReadInt("Режим (1 - кількість сеансів, 2 - касовий збір): "); if (mode == 1 || mode == 2) { SummaryMH(mode); } else { Console.WriteLine("Некоректний режим."); } Pause(); break;
+                case "9": SearchSessionsMulti(); Pause(); break;
+                case "10": EditSession(); Pause(); break;
+                case "11": PrintHallsCats(); Pause(); break;
+                case "12": AddHallCategory(); Pause(); break;
+                case "13": TurnONOFF(); Pause(); break;
+                case "14": int mode = ReadInt("Режим (1 - кількість сеансів, 2 - касовий збір): "); if (mode == 1 || mode == 2) { SummaryMH(mode); } else { Console.WriteLine("Некоректний режим."); } Pause(); break;
                 case "0": running = false; Console.WriteLine("До побачення."); break;
                 default:
                     Console.WriteLine("Немає такого пункту. Спробуйте ще раз.");
@@ -1286,7 +1288,69 @@ internal class Program
         }
     }
 
-    
+    static void SearchSessionsMulti()
+    {
+        if (count == 0)
+        {
+            Console.WriteLine("Пуста таблиця.");
+            return;
+        }
+
+        Console.Write("Введіть пошуковий запит: ");
+        string query = Normalize(Console.ReadLine());
+        if (query.Length == 0)
+        {
+            Console.WriteLine("Пошук не може бути порожнім.");
+            return;
+        }
+
+        Console.WriteLine("Режим: 1 — будь-де в рядку, 2 — з початку значення");
+        int mode = ReadInt("Оберіть режим (1 або 2): ");
+        bool startsWithOnly = false;
+        if (mode == 2)
+        {
+            startsWithOnly = true;
+        }
+
+        int found = 0;
+        for (int i = 0; i < count; i++)
+        {
+            string normTitle = Normalize(movieTitles[i]);
+            string normHall = Normalize(HallName(hallIds[i]));
+
+            bool matchTitle = MatchingSearch(normTitle, query, startsWithOnly);
+            bool matchHall = MatchingSearch(normHall, query, startsWithOnly);
+
+            if (matchTitle || matchHall)
+            {
+                string fieldInfo = "";
+                if (matchTitle && matchHall)
+                {
+                    fieldInfo = "назва фільму, зал";
+                }
+                else if (matchTitle)
+                {
+                    fieldInfo = "назва фільму";
+                }
+                else
+                {
+                    fieldInfo = "зал";
+                }
+
+                Console.WriteLine( $"{i + 1,2} | Код {sessionIds[i],3} | {Fit(normTitle, 20)} |  + {Fit(normHall, 14)} | {ticketPrices[i],6} грн | Збіг: {fieldInfo}" );
+                found = found + 1;
+            }
+        }
+
+        if (found == 0)
+        {
+            Console.WriteLine($"За запитом "{query}" нічого не знайдено.");
+        }
+        else
+        {
+            Console.WriteLine($"\nЗнайдено записів: {found}");
+        }
+    }
 
 
 }
