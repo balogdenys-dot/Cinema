@@ -20,6 +20,7 @@ internal class Program
     static bool[] userActive = new bool[UserCapacity];
     static int userCount = 0;
     static int nextUserId = 1;
+    static int currentUser = -1;
 
 
 
@@ -45,6 +46,59 @@ internal class Program
         Console.OutputEncoding = Encoding.UTF8;
         Console.InputEncoding = Encoding.UTF8;
         CreateFirstAdmin();
+
+        bool appRunning = true;
+        while (appRunning)
+        {
+            Console.WriteLine("=== Кінотеатр: вхід ===");
+            Console.WriteLine("1 - Увійти");
+            Console.WriteLine("2 - Зареєструватися");
+            Console.WriteLine("0 - Вихід з програми");
+            Console.Write("Ваш вибір: ");
+            string choice = Console.ReadLine();
+            Console.WriteLine();
+
+            switch (choice)
+            {
+                case "1":
+                    int index = Login();
+                    if (index >= 0)
+                    {
+                        currentUser = index;
+                        Console.WriteLine($"Вітаємо {fullNames[index]}. Роль: {roles[index]}.");
+                        Pause();
+                        RunMenu();
+                        currentUser = -1;
+                    }
+                    else
+                    {
+                        Pause();
+                    }
+                    break;
+                case "2":
+                    Register();
+                    Pause();
+                    break;
+                case "0":
+                    appRunning = false;
+                    Console.WriteLine("До побачення");
+                    break;
+                default:
+                    Console.WriteLine("Немає такого пункту. Спробуйте ще раз");
+                    Pause();
+                    break;
+            }
+        }
+    }
+
+    static void RunMenu()
+    {
+        if (currentUser < 0)
+        {
+            Console.WriteLine("Спочатку увійдіть у систему.");
+            return;
+        }
+
         double[] values = new double[100];
         int valuesCount = 0;
 
@@ -69,7 +123,7 @@ internal class Program
             Console.WriteLine("15 - Зведена таблиця");
             Console.WriteLine("16 - Коди символів і байти UTF-8");
             Console.WriteLine("17 - Відбиток пароля");
-            Console.WriteLine("0 — вихід");
+            Console.WriteLine("0 - Вийти з акаунта");
             Console.Write("Ваш вибір: ");
             string choice = Console.ReadLine();
             Console.WriteLine();
@@ -92,7 +146,7 @@ internal class Program
                 case "15": int mode = ReadInt("Режим (1 - кількість сеансів, 2 - касовий збір): "); if (mode == 1 || mode == 2) { SummaryMH(mode); } else { Console.WriteLine("Некоректний режим."); } Pause(); break;
                 case "16": CharCodes(); Pause(); break;
                 case "17": Hash(); Pause(); break;
-                case "0": running = false; Console.WriteLine("До побачення."); break;
+                case "0": running = false; Console.WriteLine("Ви вийшли з акаунта"); Pause(); break;
                 default:
                     Console.WriteLine("Немає такого пункту. Спробуйте ще раз.");
                     Pause();
@@ -100,6 +154,7 @@ internal class Program
             }
         }
     }
+    
 
     static void Pause()
     {
@@ -562,24 +617,23 @@ internal class Program
             return;
         }
 
-        Console.WriteLine("№  | Код | Назва фільму         | Зал | Дата й час       | Ціна   | Місця | Заповн.");
-        Console.WriteLine("------------------------------------------------------------------------------------");
+        Console.WriteLine("№  | Код | Назва фільму         | Зал            | Дата й час       | Ціна   | Місця | Заповн.");
+        Console.WriteLine("-----------------------------------------------------------------------------------------------");
 
         for (int i = 0; i < count; i++)
         {
             string title = Fit(movieTitles[i], 20);
+            string hallTitle = Fit(HallName(hallIds[i]), 14);
 
             double fill = 0;
             if (totalSeats[i] > 0)
             {
-                fill = soldSeats[i] * 100.0 / totalSeats[i];
+                fill = Math.Round(soldSeats[i] * 100.0 / totalSeats[i], 1);
             }
-
-            fill = Math.Round(soldSeats[i] * 100.0 / totalSeats[i], 1);
 
             string seats = $"{soldSeats[i]}/{totalSeats[i]}";
 
-            Console.WriteLine($"{(i + 1),-2} | {sessionIds[i],-3} | {title,-20} | {HallName(hallIds[i])} | {sessionDates[i]:dd.MM.yyyy HH:mm} | {ticketPrices[i],-6} | {seats,-5} | {fill}%");
+            Console.WriteLine($"{(i + 1),-2} | {sessionIds[i],-3} | {title,-20} | {hallTitle,-14} | {sessionDates[i]:dd.MM.yyyy HH:mm} | {ticketPrices[i],-6} | {seats,-5} | {fill}%");
         }
 
         Console.WriteLine($"\nКількість записів: {count}");
@@ -876,7 +930,7 @@ internal class Program
         string newHall = Console.ReadLine();
         if (newHall != null && newHall != "")
         {
-            if (int.TryParse(newHall, out int h) && hallCatIds >= 1 && hallCatActive <= 10)
+            if (int.TryParse(newHall, out int h) && h >= 1 && h <= 10)
             {
                 hallIds[index] = h;
             }
@@ -1491,6 +1545,96 @@ internal class Program
 
             Console.WriteLine($"Відбиток = {PasswordHash(text)}|проста сума кодів = {sum}");
         }
+    }
+
+
+    static string ReadPassword(string prompt)
+    {
+        Console.Write(prompt);
+        string password = "";
+        while (true)
+        {
+            ConsoleKeyInfo key = Console.ReadKey(true);
+            if (key.Key == ConsoleKey.Enter)
+            {
+                Console.WriteLine();
+                return password;
+            }
+            if (key.Key == ConsoleKey.Backspace)
+            {
+                if (password.Length > 0)
+                {
+                    password = password.Substring(0, password.Length - 1);
+                    Console.Write("\b \b");
+                }
+                continue;
+            }
+            if (char.IsControl(key.KeyChar) || key.KeyChar == '\0')
+            {
+                continue;
+            }
+            password += key.KeyChar;
+            Console.Write("*");
+        }
+    }
+
+    static bool Register()
+    {
+        if (userCount == UserCapacity)
+        {
+            Console.WriteLine("Більше користувачів додати не можна.");
+            return false;
+        }
+
+        string login = ReadText("Логін: ", 3, 20);
+        for (int i = 0; i < userCount; i++)
+        {
+            if (logins[i].ToLower() == login.ToLower())
+            {
+                Console.WriteLine("Такий логін уже зайнятий.");
+                return false;
+            }
+        }
+
+        string password = ReadPassword("Пароль: ");
+        if (password.Length < 4)
+        {
+            Console.WriteLine("Пароль закороткий.");
+            return false;
+        }
+
+        userIds[userCount] = nextUserId;
+        logins[userCount] = login;
+        hashes[userCount] = PasswordHash(password);
+        fullNames[userCount] = ReadText("Прізвище та ім'я: ", 2, 40);
+        roles[userCount] = RoleUser;
+        userActive[userCount] = true;
+
+        userCount++;
+        nextUserId++;
+
+        Console.WriteLine($"Користувача {login} створено.");
+        return true;
+    }
+
+    static int Login()
+    {
+        string login = ReadText("Логін: ", 1, 20);
+        string password = ReadPassword("Пароль: ");
+        int hash = PasswordHash(password);
+
+        for (int i = 0; i < userCount; i++)
+        {
+            if (logins[i].ToLower() == login.ToLower()
+                && hashes[i] == hash
+                && userActive[i])
+            {
+                return i;
+            }
+        }
+
+        Console.WriteLine("Неправильний логін або пароль.");
+        return -1;
     }
 }
 
