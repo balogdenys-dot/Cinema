@@ -105,25 +105,36 @@ internal class Program
         bool running = true;
         while (running)
         {
-            Console.WriteLine("=== Кінотеатр ===");
+            bool admin = IsAdmin();
+            Console.WriteLine($"=== Кінотеатр === [{logins[currentUser]}, {roles[currentUser]}]");
             Console.WriteLine("1 - Про програму");
             Console.WriteLine("2 - Таблиця вартості квитків");
             Console.WriteLine("3 - Показати всі сеанси");
-            Console.WriteLine("4 - Додати сеанс");
-            Console.WriteLine("5 - Заповнити тестовими сеансами (5 записів)");
+            if (admin)
+            {
+                Console.WriteLine("4 - Додати сеанс");
+                Console.WriteLine("5 - Заповнити тестовими сеансами (5 записів)");
+            }
             Console.WriteLine("6 - Підсумки - заповненість % та касовий збір");
             Console.WriteLine("7 - Пошук за частиною назви фільму");
             Console.WriteLine("8 - Пошук за діапазоном ціни квитка");
             Console.WriteLine("9 - Пошук кілька сеансів");
-            Console.WriteLine("10 - Змінити запис за номером");
-            Console.WriteLine("11 - Видалити запис за номером");
-            Console.WriteLine("12 - Довідник залів - переглянути");
-            Console.WriteLine("13 - Довідник залів - додати категорію");
-            Console.WriteLine("14 - Довідник залів - увімкнути/вимкнути");
-            Console.WriteLine("15 - Зведена таблиця");
-            Console.WriteLine("16 - Коди символів і байти UTF-8");
-            Console.WriteLine("17 - Відбиток пароля");
+            if (admin)
+            {
+                Console.WriteLine("10 - Змінити запис за номером");
+                Console.WriteLine("11 - Довідник залів - переглянути");
+                Console.WriteLine("12 - Довідник залів - додати категорію");
+                Console.WriteLine("13 - Довідник залів - увімкнути/вимкнути");
+            }
+            Console.WriteLine("14 - Зведена таблиця");
+            Console.WriteLine("15 - Дослід: коди символів і байти UTF-8");
+            Console.WriteLine("16 - Дослід: відбиток пароля");
+            Console.WriteLine("17 - Змінити пароль");
             Console.WriteLine("0 - Вийти з акаунта");
+            if (admin)
+            {
+                Console.WriteLine("18 - Видалити сеанс");
+            }
             Console.Write("Ваш вибір: ");
             string choice = Console.ReadLine();
             Console.WriteLine();
@@ -139,14 +150,15 @@ internal class Program
                 case "8": SearchByPrice(); Pause(); break;
                 case "9": SearchSessionsMulti(); Pause(); break;
                 case "10": EditSession(); Pause(); break;
-                case "11": DeleteSession(); Pause(); break;
-                case "12": PrintHallsCats(); Pause(); break;
-                case "13": AddHallCategory(); Pause(); break;
-                case "14": TurnONOFF(); Pause(); break;
-                case "15": int mode = ReadInt("Режим (1 - кількість сеансів, 2 - касовий збір): "); if (mode == 1 || mode == 2) { SummaryMH(mode); } else { Console.WriteLine("Некоректний режим."); } Pause(); break;
-                case "16": CharCodes(); Pause(); break;
-                case "17": Hash(); Pause(); break;
-                case "0": running = false; Console.WriteLine("Ви вийшли з акаунта"); Pause(); break;
+                case "11": PrintHallsCats(); Pause(); break;
+                case "12": AddHallCategory(); Pause(); break;
+                case "13": TurnONOFF(); Pause(); break;
+                case "14": int mode = ReadInt("Режим (1 - кількість сеансів, 2 - касовий збір): "); if (mode == 1 || mode == 2) { SummaryMH(mode); } else { Console.WriteLine("Некоректний режим."); } Pause(); break;
+                case "15": Char(); Pause(); break;
+                case "16": Hash(); Pause(); break;
+                case "17": ChangePassword(); Pause(); break;
+                case "18": DeleteSession(); Pause(); break;
+                case "0": running = false; Console.WriteLine("Ви вийшли з акаунта."); Pause(); break;
                 default:
                     Console.WriteLine("Немає такого пункту. Спробуйте ще раз.");
                     Pause();
@@ -480,6 +492,8 @@ internal class Program
 
     static void AddSession()
     {
+        if (!RequireAdmin()) { return; }
+
         if (count == Capacity)
         {
             Console.WriteLine("Сховище заповнене, видаліть сеанс");
@@ -641,6 +655,8 @@ internal class Program
 
     static void AutoSessions()
     {
+        if (!RequireAdmin()) { return; }
+
         string[] testTitles = { "Залізна Людина", "Заласунки", "Таксі 2", "Бджоляр", "Зелена Книга" };
         int[] testHalls = { 1, 2, 1, 3, 2 };
         DateTime[] testDates =
@@ -679,6 +695,7 @@ internal class Program
 
         Console.WriteLine($"Додано готових записів: {added}. Усього записів: {count}.");
     }
+
     static double GetFillPercentage(int[] sold, int[] total, int currentCount)
     {
         if (currentCount <= 0)
@@ -894,6 +911,8 @@ internal class Program
 
     static void EditSession()
     {
+        if (!RequireAdmin()) { return; }
+
         if (count == 0)
         {
             Console.WriteLine("Пуста таблиця");
@@ -1007,6 +1026,8 @@ internal class Program
 
     static void DeleteSession()
     {
+        if (!RequireAdmin()) { return; }
+
         if (count == 0)
         {
             Console.WriteLine("Пуста таблиця");
@@ -1059,6 +1080,9 @@ internal class Program
 
     static void AddHallCategory()
     {
+        if (!RequireAdmin()) { return; }
+
+
         if (hallCatCount == CatCapacity)
         {
             Console.WriteLine("Довідник залів заповнений");
@@ -1102,6 +1126,9 @@ internal class Program
 
     static void PrintHallsCats()
     {
+        if (!RequireAdmin()) { return; }
+
+
         if (hallCatCount == 0)
         {
             Console.WriteLine("Довідник залів порожній");
@@ -1136,6 +1163,8 @@ internal class Program
 
     static void TurnONOFF()
     {
+        if (!RequireAdmin()) { return; }
+
         if (hallCatCount == 0)
         {
             Console.WriteLine("Довідник залів порожній");
@@ -1635,6 +1664,60 @@ internal class Program
 
         Console.WriteLine("Неправильний логін або пароль.");
         return -1;
+    }
+
+
+
+    static bool IsAdmin()
+    {
+        if (currentUser < 0 || currentUser >= userCount)
+        {
+            return false;
+        }
+        return userActive[currentUser] && roles[currentUser] == RoleAdmin;
+    }
+
+    static bool RequireAdmin()
+    {
+        if (IsAdmin())
+        {
+            return true;
+        }
+        Console.WriteLine("Доступ заборонено: ця дія доступна лише адміністратору.");
+        return false;
+    }
+
+    static void ChangePassword()
+    {
+        if (currentUser < 0)
+        {
+            Console.WriteLine("Спочатку увійдіть у систему.");
+            return;
+        }
+
+        string current = ReadPassword("Поточний пароль: ");
+        if (PasswordHash(current) != hashes[currentUser])
+        {
+            Console.WriteLine("Неправильний поточний пароль. Пароль не змінено.");
+            return;
+        }
+
+        string first = ReadPassword("Новий пароль: ");
+        if (first.Length < 4)
+        {
+            Console.WriteLine("Пароль закороткий (мінімум 4 символи). Пароль не змінено.");
+            return;
+        }
+
+        string second = ReadPassword("Повторіть новий пароль: ");
+        if (first != second)
+        {
+            Console.WriteLine("Паролі не збігаються. Пароль не змінено.");
+            return;
+        }
+
+        hashes[currentUser] = PasswordHash(first);
+        Console.WriteLine("Пароль успішно змінено.");
     }
 }
 
