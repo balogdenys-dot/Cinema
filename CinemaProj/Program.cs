@@ -46,10 +46,12 @@ internal class Program
             Console.WriteLine("8 - Пошук за діапазоном ціни квитка");
             Console.WriteLine("9 - Пошук кілька сеансів");
             Console.WriteLine("10 - Змінити запис за номером");
-            Console.WriteLine("11 - Довідник залів - переглянути");
-            Console.WriteLine("12 - Довідник залів - додати категорію");
-            Console.WriteLine("13 — Довідник залів - увімкнути/вимкнути");
-            Console.WriteLine("14 - Зведена таблиця");
+            Console.WriteLine("11 - Видалити запис за номером");
+            Console.WriteLine("12 - Довідник залів - переглянути");
+            Console.WriteLine("13 - Довідник залів - додати категорію");
+            Console.WriteLine("14 — Довідник залів - увімкнути/вимкнути");
+            Console.WriteLine("15 - Зведена таблиця");
+            Console.WriteLine("16 - Коди символів і байти UTF-8");
             Console.WriteLine("0 — вихід");
             Console.Write("Ваш вибір: ");
             string choice = Console.ReadLine();
@@ -67,10 +69,12 @@ internal class Program
                 case "8": SearchByPrice(); Pause(); break;
                 case "9": SearchSessionsMulti(); Pause(); break;
                 case "10": EditSession(); Pause(); break;
-                case "11": PrintHallsCats(); Pause(); break;
-                case "12": AddHallCategory(); Pause(); break;
-                case "13": TurnONOFF(); Pause(); break;
-                case "14": int mode = ReadInt("Режим (1 - кількість сеансів, 2 - касовий збір): "); if (mode == 1 || mode == 2) { SummaryMH(mode); } else { Console.WriteLine("Некоректний режим."); } Pause(); break;
+                case "11": DeleteSession(); Pause(); break;
+                case "12": PrintHallsCats(); Pause(); break;
+                case "13": AddHallCategory(); Pause(); break;
+                case "14": TurnONOFF(); Pause(); break;
+                case "15": int mode = ReadInt("Режим (1 - кількість сеансів, 2 - касовий збір): "); if (mode == 1 || mode == 2) { SummaryMH(mode); } else { Console.WriteLine("Некоректний режим."); } Pause(); break;
+                case "16" CharCodes(); Pause(); break;
                 case "0": running = false; Console.WriteLine("До побачення."); break;
                 default:
                     Console.WriteLine("Немає такого пункту. Спробуйте ще раз.");
@@ -982,12 +986,6 @@ internal class Program
 
 
 
-
-
-
-
-
-
     static void AddHallCategory()
     {
         if (hallCatCount == CatCapacity)
@@ -1199,7 +1197,6 @@ internal class Program
 
     
 
-
         static string Normalize(string input)
         {
             if (input == null)
@@ -1344,7 +1341,7 @@ internal class Program
 
         if (found == 0)
         {
-            Console.WriteLine($"За запитом "{query}" нічого не знайдено.");
+            Console.WriteLine($"За запитом {query} нічого не знайдено.");
         }
         else
         {
@@ -1353,6 +1350,59 @@ internal class Program
     }
 
 
+
+
+    static void CharCodes()
+    {
+        Console.Write("Введіть рядок для досліду: ");
+        string text = Console.ReadLine();
+        if (text == null || text.Length == 0)
+        {
+            Console.WriteLine("Рядок порожній.");
+            return;
+        }
+
+        Console.WriteLine();
+        Console.WriteLine("Символ   | Код Unicode | Байтів у UTF-8");
+        Console.WriteLine("-----------------------------------------");
+
+        int symbols = 0;
+        int i = 0;
+        while (i < text.Length)
+        {
+            string symbol;
+            int code;
+
+            if (char.IsHighSurrogate(text[i]) && i + 1 < text.Length && char.IsLowSurrogate(text[i + 1]))
+            {
+                symbol = text.Substring(i, 2);
+                code = char.ConvertToUtf32(text[i], text[i + 1]);
+                i += 2;
+            }
+            else
+            {
+                symbol = text[i].ToString();
+                code = (int)text[i];
+                i++;
+            }
+
+            int bytes = Encoding.UTF8.GetByteCount(symbol);
+
+            string shown = symbol;
+            if (symbol == " ")
+            {
+                shown = "пробіл";
+            }
+
+            Console.WriteLine($"{shown,-8} | {code,-11} | {bytes}");
+            symbols++;
+        }
+
+        Console.WriteLine();
+        Console.WriteLine($"Довжина: {text.Length}");
+        Console.WriteLine($"Символів: {symbols}");
+        Console.WriteLine($"Розмір у UTF-8: {Encoding.UTF8.GetByteCount(text)} байтів");
+    }
 }
 
 
