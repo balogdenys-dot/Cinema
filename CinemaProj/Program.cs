@@ -12,7 +12,7 @@ internal class Program
     const int UserCapacity = 50;
     const string RoleAdmin = "адміністратор";
     const string RoleUser = "користувач";
-
+    static bool UnsavedChange = false;
 
     static int[] userIds = new int[UserCapacity];
     static string[] logins = new string[UserCapacity];
@@ -48,8 +48,8 @@ internal class Program
         Console.OutputEncoding = Encoding.UTF8;
         Console.InputEncoding = Encoding.UTF8;
         Console.WriteLine($"Папка даних: {AppContext.BaseDirectory}");
+        LoadAll();
         CreateFirstAdmin();
-        LoadSessions();
 
         bool appRunning = true;
         while (appRunning)
@@ -1810,6 +1810,178 @@ internal class Program
 
         Console.WriteLine($"Завантажено сеансів: {count}.");
     }
+
+
+
+    static void SaveHalls()
+    {
+        string path = PathTo("halls.txt");
+        string[] lines = new string[hallCatCount];
+
+        for (int i = 0; i < hallCatCount; i++)
+        {
+            lines[i] = hallCatIds[i] + ";"
+                + hallCatNames[i] + ";"
+                + hallCatActive[i];
+        }
+
+        try
+        {
+            File.WriteAllLines(path, lines, Encoding.UTF8);
+            Console.WriteLine($"Збережено залів: {hallCatCount}.");
+        }
+        catch (IOException e)
+        {
+            Console.WriteLine($"Не вдалося зберегти довідник залів: {e.Message}");
+        }
+    }
+
+    static void LoadHalls()
+    {
+        string path = PathTo("halls.txt");
+        if (!File.Exists(path))
+        {
+            Console.WriteLine("Файл довідника залів не знайдено.");
+            return;
+        }
+
+        string[] lines;
+        try
+        {
+            lines = File.ReadAllLines(path, Encoding.UTF8);
+        }
+        catch (IOException e)
+        {
+            Console.WriteLine($"Не вдалося прочитати довідник залів: {e.Message}");
+            return;
+        }
+
+        hallCatCount = 0;
+        nextHallCatId = 1;
+
+        for (int i = 0; i < lines.Length; i++)
+        {
+            if (lines[i].Trim().Length == 0) continue;
+            if (hallCatCount == CatCapacity) break;
+
+            string[] parts = lines[i].Split(';');
+            if (parts.Length != 3) continue;
+
+            if (!int.TryParse(parts[0], out int id)) continue;
+            string name = parts[1];
+            if (!bool.TryParse(parts[2], out bool active)) continue;
+
+            hallCatIds[hallCatCount] = id;
+            hallCatNames[hallCatCount] = name;
+            hallCatActive[hallCatCount] = active;
+
+            hallCatCount++;
+            if (id >= nextHallCatId)
+            {
+                nextHallCatId = id + 1;
+            }
+        }
+
+        Console.WriteLine($"Завантажено залів: {hallCatCount}.");
+    }
+
+    static void SaveUsers()
+    {
+        string path = PathTo("users.txt");
+        string[] lines = new string[userCount];
+
+        for (int i = 0; i < userCount; i++)
+        {
+            lines[i] = userIds[i] + ";"
+                + logins[i] + ";"
+                + hashes[i] + ";"
+                + fullNames[i] + ";"
+                + roles[i] + ";"
+                + userActive[i];
+        }
+
+        try
+        {
+            File.WriteAllLines(path, lines, Encoding.UTF8);
+            Console.WriteLine($"Збережено користувачів: {userCount}.");
+        }
+        catch (IOException e)
+        {
+            Console.WriteLine($"Не вдалося зберегти користувачів: {e.Message}");
+        }
+    }
+
+    static void LoadUsers()
+    {
+        string path = PathTo("users.txt");
+        if (!File.Exists(path))
+        {
+            Console.WriteLine("Файл користувачів не знайдено.");
+            return;
+        }
+
+        string[] lines;
+        try
+        {
+            lines = File.ReadAllLines(path, Encoding.UTF8);
+        }
+        catch (IOException e)
+        {
+            Console.WriteLine($"Не вдалося прочитати файл користувачів: {e.Message}");
+            return;
+        }
+
+        userCount = 0;
+        nextUserId = 1;
+
+        for (int i = 0; i < lines.Length; i++)
+        {
+            if (lines[i].Trim().Length == 0) continue;
+            if (userCount == UserCapacity) break;
+
+            string[] parts = lines[i].Split(';');
+            if (parts.Length != 6) continue;
+
+            if (!int.TryParse(parts[0], out int id)) continue;
+            string login = parts[1];
+            if (!int.TryParse(parts[2], out int hash)) continue;
+            string fullName = parts[3];
+            string role = parts[4];
+            if (!bool.TryParse(parts[5], out bool active)) continue;
+
+            userIds[userCount] = id;
+            logins[userCount] = login;
+            hashes[userCount] = hash;
+            fullNames[userCount] = fullName;
+            roles[userCount] = role;
+            userActive[userCount] = active;
+
+            userCount++;
+            if (id >= nextUserId)
+            {
+                nextUserId = id + 1;
+            }
+        }
+
+        Console.WriteLine($"Завантажено користувачів: {userCount}.");
+    }
+
+    static void SaveAll()
+    {
+        SaveHalls();
+        SaveUsers();
+        SaveSessions();
+        UnsavedChange = false;
+    }
+
+    static void LoadAll()
+    {
+        LoadHalls();
+        LoadUsers();
+        LoadSessions();
+        UnsavedChange = false;
+    }
+
 
 }
 
