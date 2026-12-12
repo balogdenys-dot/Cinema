@@ -49,6 +49,7 @@ internal class Program
         Console.InputEncoding = Encoding.UTF8;
         Console.WriteLine($"Папка даних: {AppContext.BaseDirectory}");
         CreateFirstAdmin();
+        LoadSessions();
 
         bool appRunning = true;
         while (appRunning)
@@ -1297,7 +1298,7 @@ internal class Program
 
     
 
-        static string Normalize(string input)
+    static string Normalize(string input)
         {
             if (input == null)
             {
@@ -1312,7 +1313,7 @@ internal class Program
             return text;
         }
 
-        static bool IsValidText(string value)
+    static bool IsValidText(string value)
         {
             if (value == null)
             {
@@ -1340,7 +1341,7 @@ internal class Program
 
             return true;
         }
-        static string Fit(string value, int width)
+    static string Fit(string value, int width)
         {
             if (value == null)
             {
@@ -1750,6 +1751,64 @@ internal class Program
         {
             Console.WriteLine($"Не вдалося зберегти сеанси: {e.Message}");
         }
+    }
+
+
+    static void LoadSessions()
+    {
+        string path = PathTo("sessions.txt");
+        if (!File.Exists(path))
+        {
+            Console.WriteLine("Файл сеансів не знайдено, починаємо з порожнього сховища.");
+            return;
+        }
+
+        string[] lines;
+        try
+        {
+            lines = File.ReadAllLines(path, Encoding.UTF8);
+        }
+        catch (IOException e)
+        {
+            Console.WriteLine($"Не вдалося прочитати файл сеансів: {e.Message}");
+            return;
+        }
+
+        count = 0;
+        nextId = 1;
+
+        for (int i = 0; i < lines.Length; i++)
+        {
+            if (lines[i].Trim().Length == 0) continue;
+            if (count == Capacity) break;
+
+            string[] parts = lines[i].Split(';');
+            if (parts.Length != 7) continue;
+
+            if (!int.TryParse(parts[0], out int id)) continue;
+            string title = parts[1];
+            if (!int.TryParse(parts[2], out int hallId)) continue;
+            if (!DateTime.TryParseExact(parts[3], "dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime dt)) continue;
+            if (!double.TryParse(parts[4], NumberStyles.Float, CultureInfo.InvariantCulture, out double price)) continue;
+            if (!int.TryParse(parts[5], out int sold)) continue;
+            if (!int.TryParse(parts[6], out int total)) continue;
+
+            sessionIds[count] = id;
+            movieTitles[count] = title;
+            hallIds[count] = hallId;
+            sessionDates[count] = dt;
+            ticketPrices[count] = price;
+            soldSeats[count] = sold;
+            totalSeats[count] = total;
+
+            count++;
+            if (id >= nextId)
+            {
+                nextId = id + 1;
+            }
+        }
+
+        Console.WriteLine($"Завантажено сеансів: {count}.");
     }
 
 }
