@@ -135,6 +135,11 @@ internal class Program
             Console.WriteLine("16 - Дослід: коди символів і байти UTF-8");
             Console.WriteLine("17 - Дослід: відбиток пароля");
             Console.WriteLine("18 - Змінити пароль");
+            if (admin)
+            {
+                Console.WriteLine("19 - Зберегти дані у файли");
+                Console.WriteLine("20 - Завантажити дані з файлів");
+            }
             Console.WriteLine("0 - Вийти з акаунта");
             Console.Write("Ваш вибір: ");
             string choice = Console.ReadLine();
@@ -159,7 +164,9 @@ internal class Program
                 case "16": CharCodes(); Pause(); break;
                 case "17": Hash(); Pause(); break;
                 case "18": ChangePassword(); Pause(); break;
-                case "0": running = false; Console.WriteLine("Ви вийшли з акаунта."); Pause(); break;
+                case "19": if (RequireAdmin()) { SaveAll(); } Pause(); break;
+                case "20": if (RequireAdmin()) { LoadAll(); } Pause(); break;
+                case "0": SaveBeforeExit(); running = false; Console.WriteLine("Ви вийшли з акаунта."); Pause(); break;
                 default:
                     Console.WriteLine("Немає такого пункту. Спробуйте ще раз.");
                     Pause();
@@ -1982,6 +1989,22 @@ internal class Program
         UnsavedChange = false;
     }
 
+
+
+    static void SaveBeforeExit()
+    {
+        if (!UnsavedChange)
+        {
+            return;
+        }
+
+        Console.Write("Є незбережені зміни. Зберегти перед виходом? (так/ні): ");
+        string answer = Console.ReadLine();
+        if (answer != null && answer.Trim().ToLower() == "так")
+        {
+            SaveAll();
+        }
+    }
 
 }
 
