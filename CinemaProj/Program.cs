@@ -1,5 +1,7 @@
 ﻿using System;
+using System.IO;
 using System.Text;
+using System.Globalization;
 namespace Program;
 
 internal class Program
@@ -45,6 +47,7 @@ internal class Program
     {
         Console.OutputEncoding = Encoding.UTF8;
         Console.InputEncoding = Encoding.UTF8;
+        Console.WriteLine($"Папка даних: {AppContext.BaseDirectory}");
         CreateFirstAdmin();
 
         bool appRunning = true;
@@ -114,27 +117,24 @@ internal class Program
             {
                 Console.WriteLine("4 - Додати сеанс");
                 Console.WriteLine("5 - Заповнити тестовими сеансами (5 записів)");
+                Console.WriteLine("6 - Видалити сеанс");
             }
-            Console.WriteLine("6 - Підсумки - заповненість % та касовий збір");
-            Console.WriteLine("7 - Пошук за частиною назви фільму");
-            Console.WriteLine("8 - Пошук за діапазоном ціни квитка");
-            Console.WriteLine("9 - Пошук кілька сеансів");
+            Console.WriteLine("7 - Підсумки - заповненість % та касовий збір");
+            Console.WriteLine("8 - Пошук за частиною назви фільму");
+            Console.WriteLine("9 - Пошук за діапазоном ціни квитка");
+            Console.WriteLine("10 - Пошук кілька сеансів");
             if (admin)
             {
-                Console.WriteLine("10 - Змінити запис за номером");
-                Console.WriteLine("11 - Довідник залів - переглянути");
-                Console.WriteLine("12 - Довідник залів - додати категорію");
-                Console.WriteLine("13 - Довідник залів - увімкнути/вимкнути");
+                Console.WriteLine("11 - Змінити запис за номером");
+                Console.WriteLine("12 - Довідник залів - переглянути");
+                Console.WriteLine("13 - Довідник залів - додати категорію");
+                Console.WriteLine("14 - Довідник залів - увімкнути/вимкнути");
             }
-            Console.WriteLine("14 - Зведена таблиця");
-            Console.WriteLine("15 - Дослід: коди символів і байти UTF-8");
-            Console.WriteLine("16 - Дослід: відбиток пароля");
-            Console.WriteLine("17 - Змінити пароль");
+            Console.WriteLine("15 - Зведена таблиця");
+            Console.WriteLine("16 - Дослід: коди символів і байти UTF-8");
+            Console.WriteLine("17 - Дослід: відбиток пароля");
+            Console.WriteLine("18 - Змінити пароль");
             Console.WriteLine("0 - Вийти з акаунта");
-            if (admin)
-            {
-                Console.WriteLine("18 - Видалити сеанс");
-            }
             Console.Write("Ваш вибір: ");
             string choice = Console.ReadLine();
             Console.WriteLine();
@@ -145,19 +145,19 @@ internal class Program
                 case "3": PrintSessionsTable(); Pause(); break;
                 case "4": AddSession(); Pause(); break;
                 case "5": AutoSessions(); Pause(); break;
-                case "6": PrintSessionTotals(); Pause(); break;
-                case "7": SearchByTitle(); Pause(); break;
-                case "8": SearchByPrice(); Pause(); break;
-                case "9": SearchSessionsMulti(); Pause(); break;
-                case "10": EditSession(); Pause(); break;
-                case "11": PrintHallsCats(); Pause(); break;
-                case "12": AddHallCategory(); Pause(); break;
-                case "13": TurnONOFF(); Pause(); break;
-                case "14": int mode = ReadInt("Режим (1 - кількість сеансів, 2 - касовий збір): "); if (mode == 1 || mode == 2) { SummaryMH(mode); } else { Console.WriteLine("Некоректний режим."); } Pause(); break;
-                case "15": Char(); Pause(); break;
-                case "16": Hash(); Pause(); break;
-                case "17": ChangePassword(); Pause(); break;
-                case "18": DeleteSession(); Pause(); break;
+                case "6": DeleteSession(); Pause(); break;
+                case "7": PrintSessionTotals(); Pause(); break;
+                case "8": SearchByTitle(); Pause(); break;
+                case "9": SearchByPrice(); Pause(); break;
+                case "10": SearchSessionsMulti(); Pause(); break;
+                case "11": EditSession(); Pause(); break;
+                case "12": PrintHallsCats(); Pause(); break;
+                case "13": AddHallCategory(); Pause(); break;
+                case "14": TurnONOFF(); Pause(); break;
+                case "15": int mode = ReadInt("Режим (1 - кількість сеансів, 2 - касовий збір): "); if (mode == 1 || mode == 2) { SummaryMH(mode); } else { Console.WriteLine("Некоректний режим."); } Pause(); break;
+                case "16": CharCodes(); Pause(); break;
+                case "17": Hash(); Pause(); break;
+                case "18": ChangePassword(); Pause(); break;
                 case "0": running = false; Console.WriteLine("Ви вийшли з акаунта."); Pause(); break;
                 default:
                     Console.WriteLine("Немає такого пункту. Спробуйте ще раз.");
@@ -1534,7 +1534,7 @@ internal class Program
         nextUserId++;
 
         Console.WriteLine("Сховище користувачів порожнє — створено адміністратора.");
-        Console.WriteLine("Логін: admin, пароль: admin (змініть його після входу).");
+        Console.WriteLine("Логін: admin, пароль: admin");
         Console.WriteLine();
     }
 
@@ -1719,6 +1719,39 @@ internal class Program
         hashes[currentUser] = PasswordHash(first);
         Console.WriteLine("Пароль успішно змінено.");
     }
+
+    static string PathTo(string name)
+    {
+        return Path.Combine(AppContext.BaseDirectory, name);
+    }
+
+    static void SaveSessions()
+    {
+        string path = PathTo("sessions.txt");
+        string[] lines = new string[count];
+
+        for (int i = 0; i < count; i++)
+        {
+            lines[i] = sessionIds[i] + ";"
+                + movieTitles[i] + ";"
+                + hallIds[i] + ";"
+                + sessionDates[i].ToString("dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture) + ";"
+                + ticketPrices[i].ToString(CultureInfo.InvariantCulture) + ";"
+                + soldSeats[i] + ";"
+                + totalSeats[i];
+        }
+
+        try
+        {
+            File.WriteAllLines(path, lines, Encoding.UTF8);
+            Console.WriteLine($"Збережено сеансів: {count}.");
+        }
+        catch (IOException e)
+        {
+            Console.WriteLine($"Не вдалося зберегти сеанси: {e.Message}");
+        }
+    }
+
 }
 
 
