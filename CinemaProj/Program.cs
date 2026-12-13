@@ -2031,6 +2031,58 @@ internal class Program
         return "\"" + escaped + "\"";
     }
 
+
+    static void ExportSessionsCsv()
+    {
+        if (!RequireAdmin()) { return; }
+
+        string path = PathTo("sessions.csv");
+        string[] lines = new string[count + 1];
+
+        lines[0] = string.Join(
+            CsvSeparator,
+            "Код",
+            "Назва фільму",
+            "Код залу",
+            "Дата й час",
+            "Ціна",
+            "Продано",
+            "Усього");
+
+        for (int i = 0; i < count; i++)
+        {
+            lines[i + 1] = string.Join(
+                CsvSeparator,
+                sessionIds[i].ToString(CultureInfo.InvariantCulture),
+                EscapeCsv(movieTitles[i]),
+                hallIds[i].ToString(CultureInfo.InvariantCulture),
+                sessionDates[i].ToString("dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture),
+                ticketPrices[i].ToString("F2", CultureInfo.InvariantCulture),
+                soldSeats[i].ToString(CultureInfo.InvariantCulture),
+                totalSeats[i].ToString(CultureInfo.InvariantCulture));
+        }
+
+        try
+        {
+            File.WriteAllLines(path, lines, Encoding.UTF8);
+            Console.WriteLine($"Вивантажено сеансів: {count}");
+            Console.WriteLine($"Файл: {path}");
+        }
+        catch (DirectoryNotFoundException)
+        {
+            Console.WriteLine("Помилка експорту: папку для файлу не знайдено.");
+        }
+        catch (UnauthorizedAccessException)
+        {
+            Console.WriteLine("Помилка експорту: недостатньо прав на запис у файл або папку.");
+        }
+        catch (IOException e)
+        {
+            Console.WriteLine($"Помилка вводу-виводу при записі CSV: {e.Message}");
+            Console.WriteLine("Можливо, файл відкритий у Microsoft Excel або LibreOffice.");
+        }
+    }
+
 }
 
 
