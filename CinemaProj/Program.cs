@@ -628,7 +628,7 @@ internal class Program
 
         count++;
         nextId++;
-        UnsavedChange = true
+        UnsavedChange = true;
         Console.WriteLine($"Додано сеанс № {sessionIds[count - 1]}.");
     }
 
@@ -701,7 +701,7 @@ internal class Program
             nextId++;
             added++;
         }
-        UnsavedChange = true
+        UnsavedChange = true;
         Console.WriteLine($"Додано готових записів: {added}. Усього записів: {count}.");
     }
 
@@ -1028,7 +1028,7 @@ internal class Program
                 Console.WriteLine("Некоректна кількість проданих місць, залишено без змін");
             }
         }
-        UnsavedChange = true
+        UnsavedChange = true;
         Console.WriteLine("Запис оновлено");
 
     }
@@ -1080,7 +1080,7 @@ internal class Program
         totalSeats[count - 1] = 0;
 
         count--;
-        UnsavedChange = true
+        UnsavedChange = true;
         Console.WriteLine("Запис видалено.");
     }
 
@@ -1130,7 +1130,7 @@ internal class Program
 
         hallCatCount++;
         nextHallCatId++;
-        UnsavedChange = true
+        UnsavedChange = true;
         Console.WriteLine($"Додано зал {name} з кодом {hallCatIds[hallCatCount - 1]}");
     }
 
@@ -1191,7 +1191,7 @@ internal class Program
 
         int idx = num - 1;
         hallCatActive[idx] = !hallCatActive[idx];
-        UnsavedChange = true
+        UnsavedChange = true;
         if (hallCatActive[idx])
         {
             Console.WriteLine($"Зал {hallCatNames[idx]} увімкнено");
@@ -1652,7 +1652,7 @@ internal class Program
 
         userCount++;
         nextUserId++;
-        UnsavedChange = true
+        UnsavedChange = true;
         Console.WriteLine($"Користувача {login} створено.");
         return true;
     }
@@ -1728,7 +1728,7 @@ internal class Program
         }
 
         hashes[currentUser] = PasswordHash(first);
-        UnsavedChange = true
+        UnsavedChange = true;
         Console.WriteLine("Пароль успішно змінено.");
     }
 
@@ -2054,7 +2054,7 @@ internal class Program
             lines[i + 1] = string.Join(
                 CsvSeparator,
                 sessionIds[i].ToString(CultureInfo.InvariantCulture),
-                EscapeCsv(movieTitles[i]),
+                Escape(movieTitles[i]),
                 hallIds[i].ToString(CultureInfo.InvariantCulture),
                 sessionDates[i].ToString("dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture),
                 ticketPrices[i].ToString("F2", CultureInfo.InvariantCulture),
@@ -2080,6 +2080,245 @@ internal class Program
         {
             Console.WriteLine($"Помилка вводу-виводу при записі CSV: {e.Message}");
             Console.WriteLine("Можливо, файл відкритий у Microsoft Excel або LibreOffice.");
+        }
+    }
+
+
+    static void ImportSessionsCsv()
+    {
+        if (!RequireAdmin()) { return; }
+
+        Console.WriteLine("Оберіть режим імпорту:");
+        Console.WriteLine("1 - Додати прочитані записи до наявних");
+        Console.WriteLine("2 - Замінити наявні записи прочитаними");
+        int mode = ReadInt("Ваш вибір: ");
+        if (mode != 1 && mode != 2)
+        {
+            Console.WriteLine("Некоректний режим імпорту. Операцію скасовано.");
+            return;
+        }
+
+        string path = PathTo("sessions.csv");
+        string[] lines;
+
+        try
+        {
+            lines = File.ReadAllLines(path, Encoding.UTF8);
+        }
+        catch (FileNotFoundException)
+        {
+            Console.WriteLine($"Файл CSV не знайдено: {path}");
+            return;
+        }
+        catch (DirectoryNotFoundException)
+        {
+            Console.WriteLine($"Папку не знайдено для шляху: {path}");
+            return;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            Console.WriteLine($"Немає прав на читання файлу: {path}");
+            return;
+        }
+        catch (IOException e)
+        {
+            Console.WriteLine($"Не вдалося прочитати CSV-файл: {e.Message}");
+            Console.WriteLine("Можливо, файл заблокований іншою програмою.");
+            return;
+        }
+
+        int[] tempIds = new int[Capacity];
+        string[] tempTitles = new string[Capacity];
+        int[] tempHalls = new int[Capacity];
+        DateTime[] tempDates = new DateTime[Capacity];
+        double[] tempPrices = new double[Capacity];
+        int[] tempSold = new int[Capacity];
+        int[] tempTotal = new int[Capacity];
+        int tempCount = 0;
+
+        string[] rejectReasons = new string[lines.Length];
+        int rejectedCount = 0;
+        int readLinesCount = 0;
+        int overflowCount = 0;
+        bool reachedCapacity = false;
+
+        int startIndex = 0;
+        if (lines.Length > 0)
+        {
+            string firstLine = lines[0].TrimStart('\uFEFF').Trim();
+            if (firstLine.Length > 0)
+            {
+                string[] firstParts = firstLine.Split(new string[] { CsvSeparator }, StringSplitOptions.None);
+                if (!int.TryParse(firstParts[0].Trim(), out _))
+                {
+                    startIndex = 1;
+                }
+            }
+        }
+
+        for (int i = startIndex; i < lines.Length; i++)
+        {
+            string rawLine = lines[i];
+            if (i == 0)
+            {
+                rawLine = rawLine.TrimStart('\uFEFF');
+            }
+
+            if (rawLine.Trim().Length == 0)
+            {
+                continue;
+            }
+
+            readLinesCount++;
+            int lineNumber = i + 1;
+
+            if (reachedCapacity)
+            {
+                overflowCount++;
+                rejectedCount++;
+                rejectReasons[rejectedCount - 1] = $"рядок {lineNumber}: перевищено місткість сховища ({Capacity})";
+                continue;
+            }
+
+            string[] parts = rawLine.Split(new string[] { CsvSeparator }, StringSplitOptions.None);
+            if (parts.Length != 7)
+            {
+                rejectedCount++;
+                rejectReasons[rejectedCount - 1] = $"рядок {lineNumber}: полів {parts.Length} замість 7";
+                continue;
+            }
+
+            if (!int.TryParse(parts[0].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int id))
+            {
+                rejectedCount++;
+                rejectReasons[rejectedCount - 1] = $"рядок {lineNumber}: «{parts[0].Trim()}» не є коректним цілим числом (код)";
+                continue;
+            }
+
+            string title = parts[1].Trim();
+            if (title.Length >= 2 && title.StartsWith("\"") && title.EndsWith("\""))
+            {
+                title = title.Substring(1, title.Length - 2).Replace("\"\"", "\"");
+            }
+            title = Normalize(title);
+            if (!IsValidText(title))
+            {
+                rejectedCount++;
+                rejectReasons[rejectedCount - 1] = $"рядок {lineNumber}: некоректна назва фільму «{parts[1]}»";
+                continue;
+            }
+
+            if (!int.TryParse(parts[2].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int hallId))
+            {
+                rejectedCount++;
+                rejectReasons[rejectedCount - 1] = $"рядок {lineNumber}: «{parts[2].Trim()}» не є коректним кодом залу";
+                continue;
+            }
+
+            if (!DateTime.TryParseExact(
+                parts[3].Trim(),
+                new string[] { "dd.MM.yyyy HH:mm", "dd.MM.yyyy" },
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.None,
+                out DateTime dt))
+            {
+                rejectedCount++;
+                rejectReasons[rejectedCount - 1] = $"рядок {lineNumber}: дата «{parts[3].Trim()}» має некоректний формат або не існує";
+                continue;
+            }
+
+            if (!double.TryParse(parts[4].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double price) || price <= 0 || price > 10000)
+            {
+                rejectedCount++;
+                rejectReasons[rejectedCount - 1] = $"рядок {lineNumber}: ціна «{parts[4].Trim()}» некоректна";
+                continue;
+            }
+
+            if (!int.TryParse(parts[5].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int sold) || sold < 0)
+            {
+                rejectedCount++;
+                rejectReasons[rejectedCount - 1] = $"рядок {lineNumber}: кількість проданих місць «{parts[5].Trim()}» некоректна";
+                continue;
+            }
+
+            if (!int.TryParse(parts[6].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int total) || total < 1 || total > 80 || sold > total)
+            {
+                rejectedCount++;
+                rejectReasons[rejectedCount - 1] = $"рядок {lineNumber}: кількість місць «{parts[6].Trim()}» некоректна";
+                continue;
+            }
+
+            int availableSlots = (mode == 2) ? Capacity : (Capacity - count);
+            if (tempCount >= availableSlots)
+            {
+                reachedCapacity = true;
+                overflowCount++;
+                rejectedCount++;
+                rejectReasons[rejectedCount - 1] = $"рядок {lineNumber}: не вистачає місця у сховищі";
+                continue;
+            }
+
+            tempIds[tempCount] = id;
+            tempTitles[tempCount] = title;
+            tempHalls[tempCount] = hallId;
+            tempDates[tempCount] = dt;
+            tempPrices[tempCount] = price;
+            tempSold[tempCount] = sold;
+            tempTotal[tempCount] = total;
+            tempCount++;
+        }
+
+        if (mode == 2)
+        {
+            count = 0;
+            nextId = 1;
+            for (int i = 0; i < Capacity; i++)
+            {
+                sessionIds[i] = 0;
+                movieTitles[i] = "";
+                hallIds[i] = 0;
+                sessionDates[i] = DateTime.MinValue;
+                ticketPrices[i] = 0;
+                soldSeats[i] = 0;
+                totalSeats[i] = 0;
+            }
+        }
+
+        for (int i = 0; i < tempCount; i++)
+        {
+            sessionIds[count] = tempIds[i];
+            movieTitles[count] = tempTitles[i];
+            hallIds[count] = tempHalls[i];
+            sessionDates[count] = tempDates[i];
+            ticketPrices[count] = tempPrices[i];
+            soldSeats[count] = tempSold[i];
+            totalSeats[count] = tempTotal[i];
+
+            count++;
+            if (tempIds[i] >= nextId)
+            {
+                nextId = tempIds[i] + 1;
+            }
+        }
+
+        if (tempCount > 0 || mode == 2)
+        {
+            UnsavedChange = true;
+        }
+
+        Console.WriteLine("\n=== Звіт про імпорт CSV ===");
+        Console.WriteLine($"Прочитано рядків даних: {readLinesCount}");
+        Console.WriteLine($"Прийнято: {tempCount}");
+        Console.WriteLine($"Відкинуто: {rejectedCount}");
+
+        for (int i = 0; i < rejectedCount; i++)
+        {
+            Console.WriteLine($"  - {rejectReasons[i]}");
+        }
+
+        if (overflowCount > 0)
+        {
+            Console.WriteLine($"Увага: сховище заповнене, завантажено {tempCount} записів; рядків поза межами місткості: {overflowCount}.");
         }
     }
 
