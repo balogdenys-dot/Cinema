@@ -24,7 +24,7 @@ internal class Program
     static int nextUserId = 1;
     static int currentUser = -1;
 
-
+    const string CsvSeparator = ";";
 
     static int[] sessionIds = new int[Capacity];
     static string[] movieTitles = new string[Capacity];
@@ -2008,6 +2008,27 @@ internal class Program
         {
             SaveAll();
         }
+    }
+
+    static string Escape(string value)
+    {
+        if (value == null)
+        {
+            return "";
+        }
+
+        bool needsQuotes = value.Contains(CsvSeparator)
+            || value.Contains("\"")
+            || value.Contains("\n")
+            || value.Contains("\r");
+
+        if (!needsQuotes)
+        {
+            return value;
+        }
+
+        string escaped = value.Replace("\"", "\"\"");
+        return "\"" + escaped + "\"";
     }
 
 }
