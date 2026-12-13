@@ -141,6 +141,11 @@ internal class Program
                 Console.WriteLine("19 - Зберегти дані у файли");
                 Console.WriteLine("20 - Завантажити дані з файлів");
             }
+            if (admin)
+            {
+                Console.WriteLine("21 - Експорт сеансів у CSV");
+                Console.WriteLine("22 - Імпорт сеансів із CSV");
+            }
             Console.WriteLine("0 - Вийти з акаунта");
             Console.Write("Ваш вибір: ");
             string choice = Console.ReadLine();
@@ -167,6 +172,8 @@ internal class Program
                 case "18": ChangePassword(); Pause(); break;
                 case "19": if (RequireAdmin()) { SaveAll(); } Pause(); break;
                 case "20": if (RequireAdmin()) { LoadAll(); } Pause(); break;
+                case "21": ExportSessionsCsv(); Pause(); break;
+                case "22": ImportSessionsCsv(); Pause(); break;
                 case "0": SaveBeforeExit(); running = false; Console.WriteLine("Ви вийшли з акаунта."); Pause(); break;
                 default:
                     Console.WriteLine("Немає такого пункту. Спробуйте ще раз.");
