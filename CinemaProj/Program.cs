@@ -84,6 +84,7 @@ internal class Program
                     Pause();
                     break;
                 case "0":
+                    SaveBeforeExit();
                     appRunning = false;
                     Console.WriteLine("До побачення");
                     break;
@@ -627,7 +628,7 @@ internal class Program
 
         count++;
         nextId++;
-
+        UnsavedChange = true
         Console.WriteLine($"Додано сеанс № {sessionIds[count - 1]}.");
     }
 
@@ -700,7 +701,7 @@ internal class Program
             nextId++;
             added++;
         }
-
+        UnsavedChange = true
         Console.WriteLine($"Додано готових записів: {added}. Усього записів: {count}.");
     }
 
@@ -1027,7 +1028,7 @@ internal class Program
                 Console.WriteLine("Некоректна кількість проданих місць, залишено без змін");
             }
         }
-
+        UnsavedChange = true
         Console.WriteLine("Запис оновлено");
 
     }
@@ -1079,6 +1080,7 @@ internal class Program
         totalSeats[count - 1] = 0;
 
         count--;
+        UnsavedChange = true
         Console.WriteLine("Запис видалено.");
     }
 
@@ -1128,7 +1130,7 @@ internal class Program
 
         hallCatCount++;
         nextHallCatId++;
-
+        UnsavedChange = true
         Console.WriteLine($"Додано зал {name} з кодом {hallCatIds[hallCatCount - 1]}");
     }
 
@@ -1189,6 +1191,7 @@ internal class Program
 
         int idx = num - 1;
         hallCatActive[idx] = !hallCatActive[idx];
+        UnsavedChange = true
         if (hallCatActive[idx])
         {
             Console.WriteLine($"Зал {hallCatNames[idx]} увімкнено");
@@ -1649,7 +1652,7 @@ internal class Program
 
         userCount++;
         nextUserId++;
-
+        UnsavedChange = true
         Console.WriteLine($"Користувача {login} створено.");
         return true;
     }
@@ -1725,6 +1728,7 @@ internal class Program
         }
 
         hashes[currentUser] = PasswordHash(first);
+        UnsavedChange = true
         Console.WriteLine("Пароль успішно змінено.");
     }
 
