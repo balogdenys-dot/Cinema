@@ -872,16 +872,13 @@ internal class Program
 
         Console.Write($"Усього місць ({totalSeats[index]}): ");
         string newTotal = Console.ReadLine();
-        if (newTotal != null && newTotal != "")
+        if (int.TryParse(newTotal, out int t) && t >= 1 && t <= 80 && t >= soldSeats[index])
         {
-            if (int.TryParse(newTotal, out int t) && t >= 1 && t <= 80)
-            {
-                totalSeats[index] = t;
-            }
-            else
-            {
-                Console.WriteLine("Некоректна кількість місць, залишено без змін");
-            }
+            totalSeats[index] = t;
+        }
+        else
+        {
+            Console.WriteLine("Некоректна кількість місць, має бути від 1 до 80, залишено без змін");
         }
 
         Console.Write($"Продано місць ({soldSeats[index]}): ");
@@ -1314,7 +1311,7 @@ internal class Program
                     fieldInfo = "зал";
                 }
 
-                Console.WriteLine( $"{i + 1,2} | Код {sessionIds[i],3} | {Fit(normTitle, 20)} |  + {Fit(normHall, 14)} | {ticketPrices[i],6} грн | Збіг: {fieldInfo}" );
+                Console.WriteLine($"{i + 1,2} | Код {sessionIds[i],3} | {Fit(normTitle, 20)} | {Fit(normHall, 14)} | {ticketPrices[i],6} грн | Збіг: {fieldInfo}");
                 found = found + 1;
             }
         }
@@ -1656,11 +1653,15 @@ internal class Program
 
         count = 0;
         nextId = 1;
-
+        int skippedOverflow = 0;
         for (int i = 0; i < lines.Length; i++)
         {
             if (lines[i].Trim().Length == 0) continue;
-            if (count == Capacity) break;
+            if (count == Capacity)
+            {
+                skippedOverflow++;
+                continue;
+            }
 
             string[] parts = lines[i].Split(';');
             if (parts.Length != 7) continue;
@@ -1688,7 +1689,11 @@ internal class Program
             }
         }
 
-        Console.WriteLine($"Завантажено сеансів: {count}.");
+        Console.WriteLine($"Завантажено сеансів: {count}");
+        if (skippedOverflow > 0)
+        {
+            Console.WriteLine($"Увага: сховище заповнене ({Capacity}), пропущено записів через переповнення: {skippedOverflow}");
+        }
     }
 
 
