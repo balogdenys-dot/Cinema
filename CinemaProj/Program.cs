@@ -196,7 +196,7 @@ internal class Program
         Console.WriteLine("Перелік полів та їх типи даних:");
         Console.WriteLine("  - int код сеансу");
         Console.WriteLine("  - string назва фільму");
-        Console.WriteLine("  - int код — зал, з довідника");
+        Console.WriteLine("  - int код - зал, з довідника");
         Console.WriteLine("  - DateTime дата й час");
         Console.WriteLine("  - double ціна квитка");
         Console.WriteLine("  - int продано місць");
@@ -389,7 +389,7 @@ internal class Program
         {
             if (hallCatActive[i])
             {
-                Console.WriteLine($"  Код {hallCatIds[i]} — {hallCatNames[i]}");
+                Console.WriteLine($"  Код {hallCatIds[i]} - {hallCatNames[i]}");
             }
         }
 
@@ -456,7 +456,7 @@ internal class Program
             {
                 break;
             }
-            Console.WriteLine($"Помилка! Максимум місць у залі — {maxSeats}. Введіть число від 1 до {maxSeats}.");
+            Console.WriteLine($"Помилка! Максимум місць у залі - {maxSeats}. Введіть число від 1 до {maxSeats}.");
         }
 
         while (true)
@@ -810,9 +810,26 @@ internal class Program
         string newHall = Console.ReadLine();
         if (newHall != null && newHall != "")
         {
-            if (int.TryParse(newHall, out int h) && h >= 1 && h <= 10)
+            if (int.TryParse(newHall, out int h))
             {
-                hallIds[index] = h;
+                bool foundActive = false;
+                for (int i = 0; i < hallCatCount; i++)
+                {
+                    if (hallCatIds[i] == h && hallCatActive[i])
+                    {
+                        foundActive = true;
+                        break;
+                    }
+                }
+
+                if (foundActive)
+                {
+                    hallIds[index] = h;
+                }
+                else
+                {
+                    Console.WriteLine("Такого активного залу немає в довіднику, залишено без змін.");
+                }
             }
             else
             {
@@ -1264,7 +1281,7 @@ internal class Program
             return;
         }
 
-        Console.WriteLine("Режим: 1 — будь-де в рядку, 2 — з початку значення");
+        Console.WriteLine("Режим: 1 - будь-де в рядку, 2 - з початку значення");
         int mode = ReadInt("Оберіть режим (1 або 2): ");
         bool startsWithOnly = false;
         if (mode == 2)
@@ -1396,7 +1413,7 @@ internal class Program
         userCount++;
         nextUserId++;
 
-        Console.WriteLine("Сховище користувачів порожнє — створено адміністратора.");
+        Console.WriteLine("Сховище користувачів порожнє - створено адміністратора.");
         Console.WriteLine("Логін: admin, пароль: admin");
         Console.WriteLine();
     }
@@ -1419,7 +1436,7 @@ internal class Program
 
     static void Hash()
     {
-        Console.WriteLine("Вводьте паролі по одному (порожній Enter — завершити).");
+        Console.WriteLine("Вводьте паролі по одному (порожній Enter - завершити).");
         while (true)
         {
             Console.Write("Пароль: ");
