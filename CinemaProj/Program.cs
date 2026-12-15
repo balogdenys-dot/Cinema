@@ -113,38 +113,37 @@ internal class Program
             bool admin = IsAdmin();
             Console.WriteLine($"=== Кінотеатр === [{logins[currentUser]}, {roles[currentUser]}]");
             Console.WriteLine("1 - Про програму");
-            Console.WriteLine("2 - Таблиця вартості квитків");
-            Console.WriteLine("3 - Показати всі сеанси");
+            Console.WriteLine("2 - Показати всі сеанси");
             if (admin)
             {
-                Console.WriteLine("4 - Додати сеанс");
-                Console.WriteLine("5 - Заповнити тестовими сеансами (5 записів)");
-                Console.WriteLine("6 - Видалити сеанс");
+                Console.WriteLine("3 - Додати сеанс");
+                Console.WriteLine("4 - Заповнити тестовими сеансами (5 записів)");
+                Console.WriteLine("5 - Видалити сеанс");
             }
-            Console.WriteLine("7 - Підсумки - заповненість % та касовий збір");
-            Console.WriteLine("8 - Пошук за частиною назви фільму");
-            Console.WriteLine("9 - Пошук за діапазоном ціни квитка");
-            Console.WriteLine("10 - Пошук кілька сеансів");
+            Console.WriteLine("6 - Підсумки - заповненість % та касовий збір");
+            Console.WriteLine("7 - Пошук за частиною назви фільму");
+            Console.WriteLine("8 - Пошук за діапазоном ціни квитка");
+            Console.WriteLine("9 - Пошук кілька сеансів");
             if (admin)
             {
-                Console.WriteLine("11 - Змінити запис за номером");
-                Console.WriteLine("12 - Довідник залів - переглянути");
-                Console.WriteLine("13 - Довідник залів - додати категорію");
-                Console.WriteLine("14 - Довідник залів - увімкнути/вимкнути");
+                Console.WriteLine("10 - Змінити запис за номером");
+                Console.WriteLine("11 - Довідник залів - переглянути");
+                Console.WriteLine("12 - Довідник залів - додати категорію");
+                Console.WriteLine("13 - Довідник залів - увімкнути/вимкнути");
             }
-            Console.WriteLine("15 - Зведена таблиця");
-            Console.WriteLine("16 - Дослід: коди символів і байти UTF-8");
-            Console.WriteLine("17 - Дослід: відбиток пароля");
-            Console.WriteLine("18 - Змінити пароль");
+            Console.WriteLine("14 - Зведена таблиця");
+            Console.WriteLine("15 - Дослід: коди символів і байти UTF-8");
+            Console.WriteLine("16 - Дослід: відбиток пароля");
+            Console.WriteLine("17 - Змінити пароль");
             if (admin)
             {
-                Console.WriteLine("19 - Зберегти дані у файли");
-                Console.WriteLine("20 - Завантажити дані з файлів");
+                Console.WriteLine("18 - Зберегти дані у файли");
+                Console.WriteLine("19 - Завантажити дані з файлів");
             }
             if (admin)
             {
-                Console.WriteLine("21 - Експорт сеансів у CSV");
-                Console.WriteLine("22 - Імпорт сеансів із CSV");
+                Console.WriteLine("20 - Експорт сеансів у CSV");
+                Console.WriteLine("21 - Імпорт сеансів із CSV");
             }
             Console.WriteLine("0 - Вийти з акаунта");
             Console.Write("Ваш вибір: ");
@@ -153,27 +152,26 @@ internal class Program
             switch (choice)
             {
                 case "1": ShowAbout(); Pause(); break;
-                case "2": ShowCostTable(); Pause(); break;
-                case "3": PrintSessionsTable(); Pause(); break;
-                case "4": AddSession(); Pause(); break;
-                case "5": AutoSessions(); Pause(); break;
-                case "6": DeleteSession(); Pause(); break;
-                case "7": PrintSessionTotals(); Pause(); break;
-                case "8": SearchByTitle(); Pause(); break;
-                case "9": SearchByPrice(); Pause(); break;
-                case "10": SearchSessionsMulti(); Pause(); break;
-                case "11": EditSession(); Pause(); break;
-                case "12": PrintHallsCats(); Pause(); break;
-                case "13": AddHallCategory(); Pause(); break;
-                case "14": TurnONOFF(); Pause(); break;
-                case "15": int mode = ReadInt("Режим (1 - кількість сеансів, 2 - касовий збір): "); if (mode == 1 || mode == 2) { SummaryMH(mode); } else { Console.WriteLine("Некоректний режим."); } Pause(); break;
-                case "16": CharCodes(); Pause(); break;
-                case "17": Hash(); Pause(); break;
-                case "18": ChangePassword(); Pause(); break;
-                case "19": if (RequireAdmin()) { SaveAll(); } Pause(); break;
-                case "20": if (RequireAdmin()) { LoadAll(); } Pause(); break;
-                case "21": ExportSessionsCsv(); Pause(); break;
-                case "22": ImportSessionsCsv(); Pause(); break;
+                case "2": PrintSessionsTable(); Pause(); break;
+                case "3": AddSession(); Pause(); break;
+                case "4": AutoSessions(); Pause(); break;
+                case "5": DeleteSession(); Pause(); break;
+                case "6": PrintSessionTotals(); Pause(); break;
+                case "7": SearchByTitle(); Pause(); break;
+                case "8": SearchByPrice(); Pause(); break;
+                case "9": SearchSessionsMulti(); Pause(); break;
+                case "10": EditSession(); Pause(); break;
+                case "11": PrintHallsCats(); Pause(); break;
+                case "12": AddHallCategory(); Pause(); break;
+                case "13": TurnONOFF(); Pause(); break;
+                case "14": int mode = ReadInt("Режим (1 - кількість сеансів, 2 - касовий збір): "); if (mode == 1 || mode == 2) { SummaryMH(mode); } else { Console.WriteLine("Некоректний режим."); } Pause(); break;
+                case "15": CharCodes(); Pause(); break;
+                case "16": Hash(); Pause(); break;
+                case "17": ChangePassword(); Pause(); break;
+                case "18": if (RequireAdmin()) { SaveAll(); } Pause(); break;
+                case "19": if (RequireAdmin()) { LoadAll(); } Pause(); break;
+                case "20": ExportSessionsCsv(); Pause(); break;
+                case "21": ImportSessionsCsv(); Pause(); break;
                 case "0": SaveBeforeExit(); running = false; Console.WriteLine("Ви вийшли з акаунта."); Pause(); break;
                 default:
                     Console.WriteLine("Немає такого пункту. Спробуйте ще раз.");
@@ -206,98 +204,8 @@ internal class Program
         Console.WriteLine("  - Підсумкова величина: заповненість залів у відсотках і касовий збір за день");
     }
 
-    static void ShowCostTable()
-    {
-        Console.WriteLine("---Табуляція вартості---");
 
-        double basePrice = 120;
-        Console.WriteLine($"Ціна одного квитка: {basePrice}");
-        double start = ReadDouble("Введіть початкову кількість квитків: ");
-        double end = ReadDouble("Введіть кінцеву кількість квитків: ");
-        double step = ReadDouble("Введіть крок табуляції: ");
-
-        Console.WriteLine($"{"Кількість"} | {"Вартість"}");
-
-        for (double x = start; x <= end; x += step)
-        {
-            double y = x * basePrice;
-            Console.WriteLine($"{x} | {y}");
-        }
-    }
-
-    static void ShowloadTable(double[] values, ref int count)
-    {
-        const int maxSeats = 80;
-        int totalTickets = 0;
-
-        Console.WriteLine("Таблиця завантаження залів з двома входами та підсумками");
-
-        double ticketPrice = ReadDouble("Введіть ціну квитка: ");
-        if (ticketPrice <= 0)
-        {
-            Console.WriteLine("Некоректне значення ціни");
-            return;
-        }
-
-        int rows = ReadInt("Введіть кількість залів: ");
-        if (rows <= 0)
-        {
-            Console.WriteLine("Некоректне значення");
-            return;
-        }
-
-        int cols = ReadInt("Введіть кількість днів показу фільмів: ");
-        if (cols <= 0)
-        {
-            Console.WriteLine("Некоректне значення");
-            return;
-        }
-
-        Console.WriteLine("\nВведіть кількість проданих квитків, максимум 80 у залі:");
-
-        int[,] soldData = new int[rows, cols];
-        int[] rowTotals = new int[rows];
-
-        for (int i = 0; i < rows; i++)
-        {
-            for (int j = 0; j < cols; j++)
-            {
-                int ticketsSold;
-                while (true)
-                {
-                    ticketsSold = ReadInt($"[Зал {i + 1}, День {j + 1}] квитків (0-{maxSeats}): ");
-                    if (ticketsSold >= 0 && ticketsSold <= maxSeats)
-                    {
-                        break;
-                    }
-                    Console.WriteLine($"Помилка! Введіть число від 0 до {maxSeats}.");
-                }
-                soldData[i, j] = ticketsSold;
-                rowTotals[i] += ticketsSold;
-                totalTickets += ticketsSold;
-            }
-        }
-
-        double[] revenues = new double[rows];
-        for (int i = 0; i < rows; i++)
-        {
-            revenues[i] = CalculateRevenue(ticketPrice, rowTotals[i]);
-        }
-
-        PrintTable(soldData, rowTotals, revenues, rows, cols);
-
-        AddValue(values, ref count, revenues);
-        Console.WriteLine($"\nКасові збори залів додано в масив. Значень у масиві: {count}");
-
-        Console.WriteLine();
-        ShowStatistics(values, count);
-    }
-
-    static double CalculateRevenue(double price, int soldSeats)
-    {
-        return price * soldSeats;
-    }
-
+  
     static double ReadDouble(string prompt)
     {
         double value = 0;
@@ -345,43 +253,8 @@ internal class Program
         }
     }
 
-    static void AddValues(double[] values, ref int count)
-    {
-        int addAmount = ReadInt("Скільки значень додати? ");
-        if (addAmount < 0)
-        {
-            Console.WriteLine("Кількість не може бути від'ємною.");
-            return;
-        }
 
-        if (count + addAmount > values.Length)
-        {
-            Console.WriteLine($"Недостатньо місця в масиві. Вільно: {values.Length - count} значення");
-            return;
-        }
-
-        double[] input = new double[addAmount];
-        for (int i = 0; i < addAmount; i++)
-        {
-            input[i] = ReadDouble($"Введіть значення {count + i + 1}: ");
-        }
-
-        int beforeCount = count;
-        AddValue(values, ref count, input);
-        Console.WriteLine($"Лічильник змінився: з {beforeCount} значень => {count} значення");
-    }
-
-    static void ChangeInt(int number)
-    {
-        number = 999;
-    }
-
-    static void ChangeValue(double[] values, int index, double newValue)
-    {
-        values[index] = newValue;
-    }
-
-    static void PrintTable(double[] values, int count)
+    static void PrintTables(double[] values, int count)
     {
         Console.WriteLine("--- Таблиця значень ---");
 
@@ -424,7 +297,7 @@ internal class Program
 
     static void ShowStatistics(double[] values, int count)
     {
-        PrintTable(values, count);
+        PrintTables(values, count);
 
         if (count <= 0)
         {
@@ -455,35 +328,6 @@ internal class Program
         }
     }
 
-    static void RemoveNumber(double[] values, ref int count)
-    {
-        if (count == 0)
-        {
-            Console.WriteLine("Масив порожній.");
-            return;
-        }
-
-        int number = ReadInt($"Введіть номер елемента для видалення (1-{count}): ");
-        RemoveAt(values, ref count, number - 1);
-    }
-
-    static void RemoveAt(double[] values, ref int count, int index)
-    {
-        if (values == null || index < 0 || index >= count)
-        {
-            Console.WriteLine("Неправильний номер елемента.");
-            return;
-        }
-
-        for (int i = index; i < count - 1; i++)
-        {
-            values[i] = values[i + 1];
-        }
-
-        values[count - 1] = 0;
-        count--;
-        Console.WriteLine("Елемент видалено.");
-    }
 
     static void PrintTable(int[,] soldData, int[] rowTotals, double[] revenues, int rows, int cols)
     {
@@ -833,12 +677,13 @@ internal class Program
         }
 
         Console.Write("Введіть частину назви фільму для пошуку: ");
-        string findTitle = Console.ReadLine().Trim();
-        if (findTitle.Length <= 0)
+        string raw = Console.ReadLine();
+        if (raw == null || raw.Trim().Length <= 0)
         {
             Console.WriteLine("Пошук не може бути порожнім");
             return;
         }
+        string findTitle = raw.Trim();
 
         int foundCount = 0;
         for (int i = 0; i < count; i++)
